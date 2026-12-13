@@ -30,3 +30,19 @@ Needs Node 24 or later. Nothing to install.
 ```bash
 npm test
 ```
+
+## The agent (Vercel eve)
+
+`agent/` is the agent. It runs on Vercel eve and reaches models through Vercel AI Gateway.
+
+- `agent/tools/`: the only things the agent can do: list your campaigns, read a campaign's summary, daily numbers or sample bids, and open a support case (after you say yes).
+- `agent/lib/ad-server.ts`: calls the ad server and keeps only the fields we expect (the second layer of protection).
+- `agent/lib/buyer.ts`: who is asking comes from the login, never from the chat.
+- `agent/agent.ts`: code picks the model. A small one for buyers whose campaigns all go to support, a strong one otherwise, and a backup from another company if the main one fails.
+
+Try it locally:
+
+```bash
+npm run ad-server
+DEMO_BUYER_ID=alder-finch npx eve dev
+```

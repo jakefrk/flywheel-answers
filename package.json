@@ -2,8 +2,25 @@
   "name": "campaign-answers",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "ad-server": "node --watch ad-server/serve.ts",
+    "dev": "eve dev",
+    "build": "eve build",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@vercel/connect": "2.9.2",
+    "ai": "^7.0.172",
+    "eve": "^1.11.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "just-bash": "^3.6.4",
+    "typescript": "7.0.2"
   }
 }
