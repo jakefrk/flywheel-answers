@@ -18,6 +18,11 @@ Every company, campaign and number here is made up.
 
 Category names come from the [IAB Tech Lab Ad Product Taxonomy 2.0](https://github.com/InteractiveAdvertisingBureau/Taxonomies), used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
+`rules/` is the start of the app on Vercel: the rules the AI can't overrule.
+
+- `types.ts`: the shape of what the app receives from the ad server
+- `rules.ts`: adds up the losses, ranks what to fix first, sends small campaigns to support, and gives each support case an ID that can't repeat
+
 ## Run the tests
 
 Needs Node 24 or later. Nothing to install.
