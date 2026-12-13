@@ -40,9 +40,18 @@ npm test
 - `agent/lib/buyer.ts`: who is asking comes from the login, never from the chat.
 - `agent/agent.ts`: code picks the model. A small one for buyers whose campaigns all go to support, a strong one otherwise, and a backup from another company if the main one fails.
 
-Try it locally:
+## The buyer chat (Next.js)
+
+`app/` is the chat. Next.js runs the agent beside it with `withEve`, and the browser reaches the agent at `/eve/v1/*` on the same address.
+
+- `lib/session.ts`: the test login. A signed cookie says which buyer you are; editing it to another buyer fails the signature check.
+- `agent/channels/eve.ts`: the agent accepts a browser request only with a valid login cookie.
+- `app/chat/chat.tsx`: messages, progress lines while the agent looks things up, and the approval card before a support case.
+
+Run everything (ad server, app and agent):
 
 ```bash
-npm run ad-server
-DEMO_BUYER_ID=alder-finch npx eve dev
+npm run dev
 ```
+
+Then open http://localhost:3000 and sign in as a test buyer.

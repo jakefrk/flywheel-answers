@@ -12,7 +12,8 @@ export function buyerFrom(ctx: Ctx): string {
     if (process.env.EVE_DEV === '1' && process.env.DEMO_BUYER_ID) return process.env.DEMO_BUYER_ID
     throw new Error('Not signed in.')
   }
-  // eve's own app identity (schedules, internal calls) isn't a buyer.
-  if (caller.principalId.startsWith('eve:')) throw new Error('Not signed in.')
+  // Only our buyer login counts. Other identities eve accepts, such as the app's
+  // own Vercel OIDC token or eve's internal callers, aren't buyers.
+  if (caller.authenticator !== 'buyer-login') throw new Error('Not signed in.')
   return caller.principalId
 }

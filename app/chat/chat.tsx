@@ -1,0 +1,84 @@
+'use client'
+import { useEffect, useRef } from 'react'
+import { useEveAgent } from 'eve/react'
+import { openInteractions } from 'eve/events'
+import Markdown from 'react-markdown'
+
+// What the buyer sees while a tool runs, by its state.
+const DONE = new Set(['completed'])
+const FAILED = new Set(['failed', 'rejected', 'cancelled'])
+
+export function Chat({ examples }: { examples: string[] }) {
+  const agent = useEveAgent()
+  const resuming = agent.status === 'resuming'
+  const busy = agent.status === 'busy'
+  const end = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [agent.messages.length, busy])
+
+  const ask = (text: string) => {
+    if (text.trim() && !resuming) void agent.send(text.trim())
+  }
+  // Approvals waiting on the buyer, such as "Open a case with the support team?"
+  const pending = openInteractions(agent.view).filter((i) => i.request.kind !== 'sign-in' && i.answer === undefined)
+
+  return (
+    <section className="chat">
+      {agent.messages.length === 0 && (
+        <div className="examples">
+          <p className="muted">Try one of these:</p>
+          {examples.map((text) => (
+            <button key={text} onClick={() => ask(text)}>{text}</button>
+          ))}
+        </div>
+      )}
+
+      {agent.messages.map((message) => (
+        <article key={message.id} className={message.role === 'user' ? 'you' : 'agent'}>
+          {message.parts.map((part, index) => {
+            if (part.type === 'text')
+              // Markdown is rendered without raw HTML, so text the model repeats
+              // from anywhere can't inject a script into the page.
+              return message.role === 'user' ? <p key={part.id ?? index}>{part.text}</p> : <Markdown key={part.id ?? index}>{part.text}</Markdown>
+            if (part.type === 'tool' && part.kind !== 'control')
+              return (
+                <p key={part.callId} className="step">
+                  {DONE.has(part.state) ? '✓' : FAILED.has(part.state) ? '✕' : '…'} {part.label}
+                </p>
+              )
+            return null
+          })}
+        </article>
+      ))}
+
+      {pending.map(({ interactionId, request }) => (
+        <fieldset key={interactionId} className="approval" disabled={resuming}>
+          <p>{request.prompt}</p>
+          {request.options?.map((option) => (
+            <button key={option.id} onClick={() => void agent.respond([{ interactionId, optionId: option.id }])}>
+              {option.label}
+            </button>
+          ))}
+        </fieldset>
+      ))}
+
+      {busy && pending.length === 0 && <p className="muted">Working…</p>}
+      {agent.error && <p className="error">Something went wrong. Please try again.</p>}
+      <div ref={end} />
+
+      <form
+        className="ask"
+        onSubmit={(event) => {
+          event.preventDefault()
+          const input = event.currentTarget.elements.namedItem('message') as HTMLInputElement
+          ask(input.value)
+          input.value = ''
+        }}
+      >
+        <input name="message" placeholder="Ask about your campaign" disabled={resuming} autoComplete="off" />
+        <button type="submit" disabled={resuming}>Send</button>
+      </form>
+    </section>
+  )
+}
