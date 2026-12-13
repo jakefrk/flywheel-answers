@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { advertisers } from './advertisers.ts'
 import { sum } from './build.ts'
-import { generateCampaigns, needsIssue } from './generate.ts'
+import { generateCampaigns, ISSUE_THRESHOLD } from './generate.ts'
 import { campaigns, type Campaign } from './records.ts'
 import { reasonNames, type LossReason } from './reasons.ts'
 import { getCampaignForBuyer, getCampaignForSales } from './views.ts'
@@ -29,15 +29,12 @@ test('every large loss has an issue, and its count matches the daily totals', ()
     for (const reason of reasonNames) {
       const lost = lostTo(campaign, reason)
       const explained = sum(campaign.issues.filter((i) => i.reason === reason).map((i) => i.count))
-      assert.equal(explained, needsIssue(lost, eligible(campaign)) ? lost : 0, `${campaign.id} ${reason}`)
+      assert.equal(explained, lost >= ISSUE_THRESHOLD ? lost : 0, `${campaign.id} ${reason}`)
     }
 })
 
-test('every struggling campaign has at least one explained cause', () => {
-  for (const campaign of campaigns) {
-    const played = sum(campaign.daily.map((d) => d.impressions))
-    if (played < eligible(campaign) * 0.5) assert.ok(campaign.issues.length > 0, campaign.id)
-  }
+test('some tiny campaigns have no logged causes, on purpose', () => {
+  assert.ok(campaigns.some((c) => c.issues.length === 0 && eligible(c) < 20_000))
 })
 
 test('the data is varied', () => {

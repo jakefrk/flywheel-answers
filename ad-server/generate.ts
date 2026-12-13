@@ -6,10 +6,10 @@ import { buildIssue, dates, FLOORS, noLosses, sum } from './build.ts'
 import type { Campaign, Issue } from './records.ts'
 import { MEDIA_LIMITS, reasonNames, type LossReason } from './reasons.ts'
 
-// The ad server writes an issue when a failure happens often enough to matter: 500 times,
-// or 10% of the campaign. Without the percentage, small advertisers would never reach 500
-// and nobody could tell them what went wrong. Anything below stays in the daily totals.
-export const needsIssue = (lost: number, eligible: number) => lost > 0 && (lost >= 500 || lost >= eligible * 0.1)
+// The ad server writes an issue once a failure has happened 500 times. Below that, the
+// reason only shows up in the daily totals. This is deliberate: the long tail of tiny
+// bidders rarely asks, so we don't spend storage on them. The agent sends them to support.
+export const ISSUE_THRESHOLD = 500
 
 function randomFrom(seed: number) {
   return () => {
@@ -130,10 +130,9 @@ function generateCampaign(advertiser: Advertiser, number: number): Campaign {
     slotReserved: { detail: 'Held for a sponsorship or guaranteed campaign.', otherBuyer },
   }
 
-  const eligibleTotal = sum(daily.map((d) => d.eligible))
   const issues = reasonNames
     .map((reason) => ({ reason, perDay: daily.map((d) => d.lost[reason]) }))
-    .filter(({ perDay }) => needsIssue(sum(perDay), eligibleTotal))
+    .filter(({ perDay }) => sum(perDay) >= ISSUE_THRESHOLD)
     .map(({ reason, perDay }) => buildIssue(number, reason, perDay, bidCpm, causes[reason], secrets[reason]))
 
   return {
