@@ -8,8 +8,26 @@ import Markdown from 'react-markdown'
 const DONE = new Set(['completed'])
 const FAILED = new Set(['failed', 'rejected', 'cancelled'])
 
-export function Chat({ examples }: { examples: string[] }) {
-  const agent = useEveAgent()
+// Vercel eve's approval buttons say Approve and Deny. Buyers see what happens instead.
+function buttonText(option: { id: string; label: string }) {
+  const said = `${option.id} ${option.label}`.toLowerCase()
+  if (said.includes('approve')) return 'Open the case'
+  if (said.includes('deny') || said.includes('reject')) return 'Not now'
+  return option.label
+}
+
+export function Chat({ examples, sessionId }: { examples: string[]; sessionId?: string }) {
+  const agent = useEveAgent({
+    // A saved conversation replays from the start, including a reply still in progress.
+    ...(sessionId && { initialSession: { sessionId, streamIndex: 0 }, resume: true }),
+    // Once a new conversation exists, give it its own address so a reload brings it back.
+    // The browser's own replaceState, not Next's router, which would remount and cut off the reply.
+    onSessionChange: (session) => {
+      if (!session || session.sessionId === sessionId) return
+      const path = `/chat/${encodeURIComponent(session.sessionId)}`
+      if (window.location.pathname !== path) History.prototype.replaceState.call(window.history, window.history.state, '', path)
+    },
+  })
   const resuming = agent.status === 'resuming'
   const busy = agent.status === 'busy'
   const end = useRef<HTMLDivElement>(null)
@@ -25,7 +43,7 @@ export function Chat({ examples }: { examples: string[] }) {
 
   return (
     <section className="chat">
-      {agent.messages.length === 0 && (
+      {agent.messages.length === 0 && !resuming && (
         <div className="examples">
           <p className="muted">Try one of these:</p>
           {examples.map((text) => (
@@ -57,14 +75,15 @@ export function Chat({ examples }: { examples: string[] }) {
           <p>{request.prompt}</p>
           {request.options?.map((option) => (
             <button key={option.id} onClick={() => void agent.respond([{ interactionId, optionId: option.id }])}>
-              {option.label}
+              {buttonText(option)}
             </button>
           ))}
         </fieldset>
       ))}
 
       {busy && pending.length === 0 && <p className="muted">Working…</p>}
-      {agent.error && <p className="error">Something went wrong. Please try again.</p>}
+      {resuming && <p className="muted">Loading your conversation…</p>}
+      {agent.error && <p className="error">{sessionId && agent.messages.length === 0 ? 'This conversation could not be found.' : 'Something went wrong. Please try again.'}</p>}
       <div ref={end} />
 
       <form

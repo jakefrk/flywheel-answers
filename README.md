@@ -47,6 +47,9 @@ npm test
 - `lib/session.ts`: the test login. A signed cookie says which buyer you are; editing it to another buyer fails the signature check.
 - `agent/channels/eve.ts`: the agent accepts a browser request only with a valid login cookie.
 - `app/chat/chat.tsx`: messages, progress lines while the agent looks things up, and the approval card before a support case.
+- `app/chat/[sessionId]/`: each conversation has its own link, so a reload brings it back. Only the buyer who started it can open it; anyone else sees the same "doesn't exist" page as for a made-up link.
+
+Deployed, set `SESSION_SECRET` (signs the login cookie) and, if the app isn't reached at its Vercel deployment address, `APP_ORIGIN` (where the server checks who may open a conversation).
 
 Run everything (ad server, app and agent):
 

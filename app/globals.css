@@ -21,3 +21,5 @@ article.you p { margin: 0; }
 .error { color: #b00020; }
 .ask { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 8px; padding: 16px max(20px, calc(50% - 340px)); background: #fafaf8; border-top: 1px solid #e5e5e5; }
 .ask input { flex: 1; font: inherit; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; }
+.actions { display: flex; gap: 16px; align-items: center; }
+.actions a { color: #555; }
