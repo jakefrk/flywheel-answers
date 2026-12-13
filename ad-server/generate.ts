@@ -30,6 +30,7 @@ const stories: [LossReason | 'healthy', number][] = [
   ['experienceCap', 5],
   ['awaitingReview', 5],
   ['bidTooLate', 4],
+  ['unknown', 3],
 ]
 
 // Smallest and largest eligible count over 10 days, and how common that size is.
@@ -72,6 +73,7 @@ function generateCampaign(advertiser: Advertiser, number: number): Campaign {
   share.frequencyCap = between(0, 0.02)
   share.publisherRule = random() < 0.5 ? between(0.005, 0.03) : 0
   share.neverPlayed = between(0.005, 0.02)
+  share.unknown = between(0, 0.004)
   if (story !== 'healthy') share[story] = between(0.2, 0.6)
   if (story === 'belowFloor' && bidCpm < FLOORS.daytime) share.belowFloor = 0.88 // too low all day
 
@@ -124,6 +126,7 @@ function generateCampaign(advertiser: Advertiser, number: number): Campaign {
     frequencyCap: `Viewers had already seen this ad ${whole(3, 6)} times that day, the most allowed.`,
     experienceCap: 'The ad break had already reached its limit for ad time or repeated ads.',
     neverPlayed: 'The bid won, but the viewer left or the stream ended before the ad played.',
+    unknown: 'The ad server did not record a reason for these.',
   }
   const secrets: Partial<Record<LossReason, Issue['confidential']>> = {
     publisherRule: { detail: 'Competitive separation: a competing ad was already in the break.', otherBuyer },

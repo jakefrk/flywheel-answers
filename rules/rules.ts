@@ -25,6 +25,7 @@ const WHAT_TO_DO: Record<LossReason, string> = {
   categoryBlocked: "The publisher doesn't accept ads in your category. Support can confirm.",
   experienceCap: 'The ad break was already full. Nothing to change on your side.',
   neverPlayed: 'The viewer left before the ad played. Nothing to change on your side.',
+  unknown: "The ad server didn't record why. Support can look into it.",
 }
 
 const total = (numbers: number[]) => numbers.reduce((sum, n) => sum + n, 0)
@@ -61,6 +62,8 @@ export function summarize(campaign: BuyerCampaign) {
     lost: eligible - impressions,
     playedShare: Math.round((impressions / eligible) * 100),
     problems,
+    // A big unexplained gap is something only a person can dig into.
+    suggestSupportCase: problems.some((p) => p.reason === 'unknown' && p.lost >= (eligible - impressions) * 0.2),
   }
 }
 

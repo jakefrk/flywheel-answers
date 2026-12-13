@@ -15,6 +15,9 @@ export const reasons = {
   frequencyCap: { code: 501, label: 'The viewer had already seen this ad enough times' },
   experienceCap: { code: 502, label: 'The ad break had reached a viewer experience limit' },
   neverPlayed: { code: null, label: "The bid won, but the ad didn't play" },
+  // Real systems sometimes fail to record why. We keep these as their own group
+  // instead of guessing, so the agent can say so honestly.
+  unknown: { code: null, label: 'No reason was recorded' },
 } as const
 
 export type LossReason = keyof typeof reasons

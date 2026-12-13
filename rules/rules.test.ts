@@ -48,6 +48,16 @@ test('the same problem always gives the same support case ID', () => {
   assert.notEqual(supportCaseId('HL-4878', 'mediaFile'), supportCaseId('HL-4878', 'general'))
 })
 
+test('a large unexplained gap suggests a support case', () => {
+  const unexplained = campaigns.find((c) => {
+    const r = summarize(forBuyer(c.id))
+    return r.kind === 'explain' && r.problems[0]?.reason !== undefined && r.problems.some((p) => p.reason === 'unknown' && p.lost > 1000)
+  })!
+  const result = summarize(forBuyer(unexplained.id))
+  assert.ok(result.kind === 'explain' && result.problems.some((p) => p.reason === 'unknown'))
+  assert.equal(summarize(forBuyer('HL-4878')).kind === 'explain' && (summarize(forBuyer('HL-4878')) as any).suggestSupportCase, false)
+})
+
 test('every campaign gets a result without errors', () => {
   for (const c of campaigns) summarize(forBuyer(c.id))
 })

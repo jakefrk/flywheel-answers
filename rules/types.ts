@@ -3,7 +3,7 @@
 // ad server's code, because in production they run in different places.
 export type LossReason =
   | 'noBid' | 'bidTooLate' | 'belowFloor' | 'higherBid' | 'slotReserved' | 'awaitingReview'
-  | 'publisherRule' | 'categoryBlocked' | 'mediaFile' | 'frequencyCap' | 'experienceCap' | 'neverPlayed'
+  | 'publisherRule' | 'categoryBlocked' | 'mediaFile' | 'frequencyCap' | 'experienceCap' | 'neverPlayed' | 'unknown'
 
 export type BuyerIssue = {
   reason: LossReason
