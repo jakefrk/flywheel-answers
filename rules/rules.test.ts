@@ -26,7 +26,8 @@ test('problems the buyer can fix come before the rest', () => {
   const lastFixable = Math.max(...result.problems.map((p, i) => (p.buyerCanFix ? i : -1)))
   const firstOther = result.problems.findIndex((p) => !p.buyerCanFix)
   assert.ok(lastFixable < firstOther, order.join(', '))
-  assert.equal(result.problems[firstOther].reason, 'higherBid')
+  assert.ok(order.indexOf('higherBid') < firstOther, 'a higher bid is something the buyer can act on')
+  assert.equal(result.problems[firstOther].reason, 'notAvailable')
 })
 
 test('the media file problem is flagged as still happening, starting Dec 6', () => {
@@ -60,4 +61,12 @@ test('a large unexplained gap suggests a support case', () => {
 
 test('every campaign gets a result without errors', () => {
   for (const c of campaigns) summarize(forBuyer(c.id))
+})
+
+test('"didn\'t win" and "won but didn\'t play" are kept apart', () => {
+  const result = summarize(forBuyer('HL-4878'))
+  if (result.kind !== 'explain') return assert.fail()
+  const stageOf = (reason: string) => result.problems.find((p) => p.reason === reason)?.stage
+  assert.equal(stageOf('higherBid'), 'Lost the auction')
+  assert.equal(stageOf('neverPlayed'), "Won, but didn't play")
 })

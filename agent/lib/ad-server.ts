@@ -1,5 +1,5 @@
 // How the agent talks to the publisher's ad server.
-import type { BuyerCampaign } from '../../rules/types.ts'
+import { BUYER_REASONS, type BuyerCampaign, type LossReason } from '../../rules/types.ts'
 
 const BASE_URL = process.env.AD_SERVER_URL ?? 'http://localhost:4100'
 const API_KEY = process.env.AD_SERVER_KEY ?? 'local-only-key'
@@ -14,10 +14,24 @@ async function call(path: string, buyerId: string, init: RequestInit = {}) {
   return response.json()
 }
 
+// A reason we don't recognize is counted as notAvailable, never passed through.
+// If the ad server ever sends a new publisher-only reason by mistake, it stays hidden.
+const asBuyerReason = (reason: unknown): LossReason =>
+  BUYER_REASONS.includes(reason as LossReason) ? (reason as LossReason) : 'notAvailable'
+
+function lostByReason(lost: Record<string, unknown>) {
+  const shown: Partial<Record<LossReason, number>> = {}
+  for (const [reason, count] of Object.entries(lost)) {
+    const key = asBuyerReason(reason)
+    shown[key] = (shown[key] ?? 0) + Number(count)
+  }
+  return shown
+}
+
 // The second layer of protection. The ad server already removed secrets, but we
 // still copy over only the fields we expect. Anything new or unexpected is dropped
 // before the model can see it, even if the ad server starts sending more.
-function onlyExpectedFields(raw: any): BuyerCampaign {
+export function onlyExpectedFields(raw: any): BuyerCampaign {
   return {
     id: String(raw.id),
     buyerName: String(raw.buyerName),
@@ -25,15 +39,20 @@ function onlyExpectedFields(raw: any): BuyerCampaign {
     name: String(raw.name),
     bidCpm: Number(raw.bidCpm),
     floors: { daytime: Number(raw.floors.daytime), evening: Number(raw.floors.evening) },
-    daily: raw.daily.map((d: any) => ({ date: String(d.date), eligible: Number(d.eligible), impressions: Number(d.impressions), lost: { ...d.lost } })),
-    issues: raw.issues.map((i: any) => ({
-      reason: i.reason,
-      count: Number(i.count),
-      firstSeen: String(i.firstSeen),
-      lastSeen: String(i.lastSeen),
-      cause: String(i.cause),
-      samples: i.samples.map((s: any) => ({ id: String(s.id), time: String(s.time), bidCpm: Number(s.bidCpm) })),
-    })),
+    daily: raw.daily.map((d: any) => ({ date: String(d.date), eligible: Number(d.eligible), impressions: Number(d.impressions), lost: lostByReason(d.lost) })),
+    issues: raw.issues.map((i: any) => {
+      const reason = asBuyerReason(i.reason)
+      // For notAvailable we write our own wording and drop examples, whatever arrived.
+      const hidden = reason === 'notAvailable'
+      return {
+        reason,
+        count: Number(i.count),
+        firstSeen: String(i.firstSeen),
+        lastSeen: String(i.lastSeen),
+        cause: hidden ? "Not available to this campaign, for reasons on the publisher's side." : String(i.cause),
+        samples: hidden ? [] : i.samples.map((s: any) => ({ id: String(s.id), time: String(s.time), bidCpm: Number(s.bidCpm) })),
+      }
+    }),
   }
 }
 

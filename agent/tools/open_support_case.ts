@@ -2,12 +2,11 @@ import { defineTool } from 'eve/tools'
 import { always } from 'eve/tools/approval'
 import { z } from 'zod'
 import { supportCaseId } from '../../rules/rules.ts'
-import type { LossReason } from '../../rules/types.ts'
+import { BUYER_REASONS, type LossReason } from '../../rules/types.ts'
 import { openCase } from '../lib/ad-server.ts'
 import { buyerFrom } from '../lib/buyer.ts'
 
-const topics = ['mediaFile', 'awaitingReview', 'belowFloor', 'bidTooLate', 'noBid', 'frequencyCap', 'higherBid', 'slotReserved',
-  'publisherRule', 'categoryBlocked', 'experienceCap', 'neverPlayed', 'unknown', 'general'] as const
+const topics = [...BUYER_REASONS, 'general'] as const
 
 export default defineTool({
   description:

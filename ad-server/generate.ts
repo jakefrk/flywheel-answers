@@ -103,8 +103,8 @@ function generateCampaign(advertiser: Advertiser, number: number): Campaign {
   const fileName = `${advertiser.id}-30s.mp4`
   const mediaFileCause = choose(
     [
-      `${fileName} took ${whole(620, 4200).toLocaleString('en-US')} ms to respond. The limit is ${MEDIA_LIMITS.maxResponseMs} ms.`,
-      `${fileName} has a bitrate of ${(whole(9, 95) * 100).toLocaleString('en-US')} kbps. The minimum is ${MEDIA_LIMITS.minBitrateKbps.toLocaleString('en-US')} kbps.`,
+      `${fileName} took ${whole(620, 4200).toLocaleString('en-US')} ms to respond. Harborlight's limit is ${MEDIA_LIMITS.maxResponseMs} ms.`,
+      `${fileName} has a bitrate of ${(whole(9, 95) * 100).toLocaleString('en-US')} kbps. Harborlight's minimum is ${MEDIA_LIMITS.minBitrateKbps.toLocaleString('en-US')} kbps.`,
       `${advertiser.id}-30s.webm is a WebM file. Only ${MEDIA_LIMITS.format} is accepted.`,
     ],
     () => 1,
@@ -123,7 +123,7 @@ function generateCampaign(advertiser: Advertiser, number: number): Campaign {
     publisherRule: "Not eligible under the publisher's rules.",
     categoryBlocked: `The publisher doesn't accept ads in this category: ${advertiser.name.endsWith('Streaming') ? 'Music and Video Streaming Services' : advertiser.category}.`,
     mediaFile: mediaFileCause,
-    frequencyCap: `Viewers had already seen this ad ${whole(3, 6)} times that day, the most allowed.`,
+    frequencyCap: `Viewers had already seen this ad ${whole(3, 6)} times that day, the most this campaign's own frequency cap allows.`,
     experienceCap: 'The ad break had already reached its limit for ad time or repeated ads.',
     neverPlayed: 'The bid won, but the viewer left or the stream ended before the ad played.',
     unknown: 'The ad server did not record a reason for these.',

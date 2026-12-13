@@ -68,3 +68,20 @@ test('the sales team sees the full reason', () => {
   const issue = getCampaignForSales('HL-4878')?.issues.find((i) => i.reason === 'publisherRule')
   assert.equal(issue?.confidential?.otherBuyer, 'Larkspur Denim')
 })
+
+test('publisher-only reasons reach the buyer as one total, with no reason or examples', () => {
+  const hiddenNames = ['publisherRule', 'slotReserved', 'categoryBlocked', 'experienceCap']
+  for (const c of campaigns) {
+    const seen = getCampaignForBuyer(c.id, c.buyerId)!
+    const text = JSON.stringify(seen)
+    for (const name of hiddenNames) assert.ok(!text.includes(name), `${c.id} showed ${name}`)
+    // The totals still add up, so nothing looks missing.
+    for (const day of seen.daily) {
+      const lost = Object.values(day.lost).reduce((a, b) => a + b, 0)
+      assert.equal(day.eligible - day.impressions, lost, `${c.id} ${day.date}`)
+    }
+    for (const issue of seen.issues.filter((i) => i.reason === 'notAvailable')) assert.equal(issue.samples.length, 0)
+  }
+  const main = getCampaignForBuyer('HL-4878', 'alder-finch')!
+  assert.equal(main.issues.find((i) => i.reason === 'notAvailable')?.count, 19_000)
+})
