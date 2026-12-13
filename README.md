@@ -10,8 +10,13 @@ Every company, campaign and number here is made up.
 
 `ad-server/` stands in for the publisher's existing ad server. It will run on AWS, separate from the app on Vercel.
 
-- `records.ts`: the records themselves, including confidential ones
+- `main-example.ts`: the 800,000 story above, written by hand
+- `advertisers.ts` and `generate.ts`: 399 more campaigns across 40 ad categories, from a few hundred opportunities to millions
+- `reasons.ts`: why a bid can lose, matched to the industry's OpenRTB codes where one fits
+- `records.ts`: all the records together, including confidential ones
 - `views.ts`: what a buyer may see, and what the publisher's sales team may see
+
+Category names come from the [IAB Tech Lab Ad Product Taxonomy 2.0](https://github.com/InteractiveAdvertisingBureau/Taxonomies), used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## Run the tests
 

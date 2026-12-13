@@ -20,6 +20,8 @@ function issueForBuyer(issue: Issue) {
 function campaignForBuyer(campaign: Campaign) {
   return {
     id: campaign.id,
+    buyerName: campaign.buyerName,
+    category: campaign.category,
     name: campaign.name,
     bidCpm: campaign.bidCpm,
     floors: campaign.floors,

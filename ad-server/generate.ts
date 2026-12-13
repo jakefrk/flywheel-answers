@@ -1,0 +1,151 @@
+// Makes one campaign for each of the other 399 advertisers, each with its own story.
+// The randomness starts from a fixed number, so everyone gets exactly the same data
+// every time. That keeps tests and demos repeatable.
+import { advertisers, type Advertiser } from './advertisers.ts'
+import { buildIssue, dates, FLOORS, noLosses, sum } from './build.ts'
+import type { Campaign, Issue } from './records.ts'
+import { MEDIA_LIMITS, reasonNames, type LossReason } from './reasons.ts'
+
+// The ad server writes an issue when a failure happens often enough to matter: 500 times,
+// or 10% of the campaign. Without the percentage, small advertisers would never reach 500
+// and nobody could tell them what went wrong. Anything below stays in the daily totals.
+export const needsIssue = (lost: number, eligible: number) => lost > 0 && (lost >= 500 || lost >= eligible * 0.1)
+
+function randomFrom(seed: number) {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    return seed / 4294967296
+  }
+}
+
+// What mainly goes wrong, and how common that story is.
+const stories: [LossReason | 'healthy', number][] = [
+  ['healthy', 18],
+  ['belowFloor', 14],
+  ['higherBid', 14],
+  ['mediaFile', 15],
+  ['noBid', 9],
+  ['slotReserved', 8],
+  ['frequencyCap', 8],
+  ['experienceCap', 5],
+  ['awaitingReview', 5],
+  ['bidTooLate', 4],
+]
+
+// Smallest and largest eligible count over 10 days, and how common that size is.
+const sizes: [number, number, number][] = [
+  [5_000_000, 20_000_000, 4],
+  [1_000_000, 5_000_000, 12],
+  [200_000, 1_000_000, 29],
+  [20_000, 200_000, 33],
+  [300, 20_000, 22], // the long tail, barely bidding
+]
+
+export function generateCampaigns(): Campaign[] {
+  return advertisers
+    .filter((a) => a.id !== 'alder-finch')
+    .map((advertiser, i) => generateCampaign(advertiser, 5000 + i))
+}
+
+function generateCampaign(advertiser: Advertiser, number: number): Campaign {
+  const random = randomFrom(number * 7919)
+  for (let i = 0; i < 5; i++) random() // the first few values from nearby seeds look alike
+  const between = (low: number, high: number) => low + random() * (high - low)
+  const whole = (low: number, high: number) => Math.round(between(low, high))
+  const choose = <T>(options: T[], weight: (option: T) => number) => {
+    let ticket = random() * sum(options.map(weight))
+    return options.find((option) => (ticket -= weight(option)) < 0) ?? options[options.length - 1]
+  }
+
+  const story = choose(stories, (s) => s[1])[0]
+  const [low, high] = choose(sizes, (s) => s[2])
+  const total = low * (high / low) ** random() // spreads sizes evenly between small and large
+
+  // Only a campaign that bids under the evening floor can lose to it.
+  const bidCpm = story === 'belowFloor' ? whole(9, 21) : whole(22, 38)
+
+  // The share of opportunities lost to each reason.
+  const share = noLosses()
+  share.noBid = between(0.01, 0.06)
+  share.higherBid = between(0.02, 0.08)
+  share.slotReserved = between(0, 0.02)
+  share.frequencyCap = between(0, 0.02)
+  share.publisherRule = random() < 0.5 ? between(0.005, 0.03) : 0
+  share.neverPlayed = between(0.005, 0.02)
+  if (story !== 'healthy') share[story] = between(0.2, 0.6)
+  if (story === 'belowFloor' && bidCpm < FLOORS.daytime) share.belowFloor = 0.88 // too low all day
+
+  const changeDay = whole(3, 6)
+  const daily = dates.map((date, day) => {
+    const eligible = Math.max(1, Math.round((total / 10) * between(0.8, 1.2)))
+    const lost = noLosses()
+    if (advertiser.blocked) {
+      lost.categoryBlocked = eligible
+      return { date, eligible, impressions: 0, lost }
+    }
+    for (const reason of reasonNames) {
+      let rate = share[reason] * between(0.85, 1.15)
+      if (reason === 'mediaFile' && day < changeDay) rate = 0 // a bad file went live partway through
+      if (reason === 'awaitingReview' && day >= changeDay) rate = 0 // the file was approved
+      if (reason === 'frequencyCap') rate *= (day + 1) / 5.5 // builds up as viewers see the ad again
+      lost[reason] = Math.round(eligible * rate)
+    }
+    // Never lose more than there was.
+    const lostTotal = sum(Object.values(lost))
+    if (lostTotal > eligible) for (const reason of reasonNames) lost[reason] = Math.floor((lost[reason] * eligible) / lostTotal)
+    return { date, eligible, impressions: eligible - sum(Object.values(lost)), lost }
+  })
+
+  const rivals = advertisers.filter((a) => a.categoryId === advertiser.categoryId && a.id !== advertiser.id && !a.blocked)
+  const otherBuyer = rivals.length ? rivals[whole(0, rivals.length - 1)].name : 'none'
+  const fileName = `${advertiser.id}-30s.mp4`
+  const mediaFileCause = choose(
+    [
+      `${fileName} took ${whole(620, 4200).toLocaleString('en-US')} ms to respond. The limit is ${MEDIA_LIMITS.maxResponseMs} ms.`,
+      `${fileName} has a bitrate of ${(whole(9, 95) * 100).toLocaleString('en-US')} kbps. The minimum is ${MEDIA_LIMITS.minBitrateKbps.toLocaleString('en-US')} kbps.`,
+      `${advertiser.id}-30s.webm is a WebM file. Only ${MEDIA_LIMITS.format} is accepted.`,
+    ],
+    () => 1,
+  )
+
+  const causes: Record<LossReason, string> = {
+    noBid: "No bid arrived. The reason is in the buyer's DSP.",
+    bidTooLate: `Bids arrived after ${whole(320, 900)} ms on average. The auction closes at 300 ms.`,
+    belowFloor:
+      bidCpm < FLOORS.daytime
+        ? `The campaign bid a $${bidCpm} CPM. The floor is $${FLOORS.daytime} in the daytime and $${FLOORS.evening} in the evening.`
+        : `The campaign bid a $${bidCpm} CPM in the evening, when the floor is $${FLOORS.evening}.`,
+    higherBid: 'Another eligible buyer bid more.',
+    slotReserved: 'The slot was reserved for another buyer.',
+    awaitingReview: `${fileName} was waiting for approval until ${dates[changeDay]}.`,
+    publisherRule: "Not eligible under the publisher's rules.",
+    categoryBlocked: `The publisher doesn't accept ads in this category: ${advertiser.name.endsWith('Streaming') ? 'Music and Video Streaming Services' : advertiser.category}.`,
+    mediaFile: mediaFileCause,
+    frequencyCap: `Viewers had already seen this ad ${whole(3, 6)} times that day, the most allowed.`,
+    experienceCap: 'The ad break had already reached its limit for ad time or repeated ads.',
+    neverPlayed: 'The bid won, but the viewer left or the stream ended before the ad played.',
+  }
+  const secrets: Partial<Record<LossReason, Issue['confidential']>> = {
+    publisherRule: { detail: 'Competitive separation: a competing ad was already in the break.', otherBuyer },
+    slotReserved: { detail: 'Held for a sponsorship or guaranteed campaign.', otherBuyer },
+  }
+
+  const eligibleTotal = sum(daily.map((d) => d.eligible))
+  const issues = reasonNames
+    .map((reason) => ({ reason, perDay: daily.map((d) => d.lost[reason]) }))
+    .filter(({ perDay }) => needsIssue(sum(perDay), eligibleTotal))
+    .map(({ reason, perDay }) => buildIssue(number, reason, perDay, bidCpm, causes[reason], secrets[reason]))
+
+  return {
+    id: `HL-${number}`,
+    buyerId: advertiser.id,
+    buyerName: advertiser.name,
+    category: advertiser.category,
+    name: `${advertiser.name}, December 2026`,
+    bidCpm,
+    floors: FLOORS,
+    daily,
+    issues,
+    confidential: { averageWinningCpm: Math.round((bidCpm + between(0.05, 9)) * 100) / 100 },
+  }
+}
