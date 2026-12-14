@@ -28,6 +28,10 @@ export default function Feedback() {
           <strong>eve.</strong> Tools, instructions and channels are just files in folders. Approvals (“Open a support case?”) and
           resumable conversations came built in, which are the parts I'd least want to write myself.
         </li>
+        <li>
+          <strong>A place to refuse a message before it costs anything.</strong> eve's <code>onMessage</code> hook let me add a
+          per-visitor rate limit and a length cap in a few lines, before any model call.
+        </li>
       </ul>
 
       <h2>What frustrated me</h2>
