@@ -42,7 +42,7 @@ npm test
 
 ## The buyer console and chat (Next.js)
 
-`app/` is a mock Flywheel advertiser console, where an advertiser sees campaigns running on 11 made-up publishers (Campaigns, Reports and Inventory use the pretend data; Settings is a placeholder) with the chat as a panel on the right. Next.js runs the agent beside it with `withEve`, and the browser reaches the agent at `/eve/v1/*` on the same address.
+The home page links to the demo, the presentation (`/presentation`), product feedback (`/feedback`) and this repo. `app/(console)/` is a mock Flywheel advertiser console, where an advertiser sees campaigns running on 11 made-up publishers (Campaigns, Reports and Inventory use the pretend data; Settings is a placeholder) with the chat as a panel on the right. Next.js runs the agent beside it with `withEve`, and the browser reaches the agent at `/eve/v1/*` on the same address.
 
 - `lib/session.ts`: the test login. A signed cookie says which buyer you are; editing it to another buyer fails the signature check.
 - `agent/channels/eve.ts`: the agent accepts a browser request only with a valid login cookie.

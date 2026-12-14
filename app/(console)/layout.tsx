@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { currentBuyer, myCampaigns } from '../../lib/console.ts'
+import { LINKS } from '../../lib/links.ts'
 import { TEST_BUYERS } from '../../lib/session.ts'
 import { switchAccount } from '../actions.ts'
 import { AboutButton, Nav } from './nav.tsx'
@@ -21,6 +22,12 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
           </span>
         </div>
         <Nav />
+        {/* The rest of the submission, each in a new tab. */}
+        <nav className="extras" aria-label="About this submission">
+          <a href={LINKS.presentation} target="_blank" rel="noopener" title="Presentation"><span>★</span> Presentation</a>
+          <a href={LINKS.feedback} target="_blank" rel="noopener" title="Product feedback"><span>✎</span> Feedback</a>
+          <a href={LINKS.repo} target="_blank" rel="noopener noreferrer" title="Code on GitHub"><span>{'</>'}</span> GitHub</a>
+        </nav>
         <p className="sidebar-foot">11 publishers · all made up</p>
       </aside>
       <div className="workspace">
