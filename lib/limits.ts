@@ -30,7 +30,16 @@ export function overLimit(key: string, max: number, now = Date.now()): boolean {
 
 // Vercel sets x-forwarded-for to the visitor's real address, replacing anything
 // the visitor sent, so it can't be faked to dodge the limit.
+let reported = false
+
 export function visitorOf(request: Request): string {
+  // Once per instance, log which header identified the visitor (never the address itself),
+  // so we can confirm in Vercel's logs that visitors are told apart.
+  if (!reported) {
+    reported = true
+    const source = request.headers.get('x-forwarded-for') ? 'x-forwarded-for' : request.headers.get('x-real-ip') ? 'x-real-ip' : 'none'
+    console.log(`chat limits: visitor identified by ${source}`)
+  }
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')
   return ip || 'unknown'
 }
