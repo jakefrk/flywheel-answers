@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useEveAgent } from 'eve/react'
 import { openInteractions } from 'eve/events'
 import Markdown from 'react-markdown'
+import { LIMITS } from '../lib/limits.ts'
 import remarkGfm from 'remark-gfm'
 
 // What the buyer sees while a tool runs, by its state.
@@ -96,7 +97,7 @@ export function Chat({
 
       {busy && pending.length === 0 && <p className="muted">Working…</p>}
       {resuming && <p className="muted">Loading your conversation…</p>}
-      {agent.error && <p className="error">{sessionId && agent.messages.length === 0 ? 'This conversation could not be found.' : 'Something went wrong. Please try again.'}</p>}
+      {agent.error && <p className="error">{errorText(agent.error, Boolean(sessionId && agent.messages.length === 0))}</p>}
       <div ref={end} />
 
       <form
@@ -114,6 +115,7 @@ export function Chat({
           onChange={(event) => setText(event.target.value)}
           disabled={resuming}
           autoComplete="off"
+          maxLength={LIMITS.maxMessageLength}
         />
         <button type="submit" disabled={resuming || !text.trim()}>
           Send
@@ -121,4 +123,14 @@ export function Chat({
       </form>
     </section>
   )
+}
+
+// Plain words for what went wrong, including the demo's own limits.
+function errorText(error: unknown, missingConversation: boolean) {
+  const text = String((error as { message?: string })?.message ?? error)
+  if (/rate_limited|Too many requests|429/i.test(text))
+    return `This demo allows ${LIMITS.perVisitorPerHour} questions an hour per visitor, to keep bots from running up the bill. Please try again a little later.`
+  if (/message_too_long|413/.test(text)) return `Please keep questions under ${LIMITS.maxMessageLength} characters.`
+  if (missingConversation) return 'This conversation could not be found.'
+  return 'Something went wrong. Please try again.'
 }
