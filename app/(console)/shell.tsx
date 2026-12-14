@@ -71,20 +71,26 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
         <div className="scrim" onClick={closeWelcome} aria-hidden="true" />
       )}
       {welcome && (
-        <div className="welcome" role="dialog" aria-label="About this demo">
-          <h2>Welcome to Flywheel Answers</h2>
-          <p>
-            You're an advertiser running campaigns on <strong>Goose+</strong>, a streaming service whose ads are delivered by the{' '}
-            <strong>Flywheel</strong> ad server. Some of your campaigns aren't delivering everything you paid to reach, and you want to know why.
+        <div className="welcome" role="dialog" aria-label="Your intro to Jake's app">
+          <span className="sticker">👋 Your intro to Jake's app</span>
+          <h2>Welcome to Flywheel Answers!</h2>
+          <p className="lead">
+            <strong>You are an advertiser.</strong> Your campaigns run on <strong>Goose+</strong>, a streaming service whose ads are
+            delivered by the <strong>Flywheel</strong> ad server. Some of them aren't delivering everything you paid to reach, and you
+            want to know why.
           </p>
           <p>
-            Ask the assistant on the right, in your own words. Its suggestions are the kind of questions advertisers usually ask, but
-            any question about your campaigns works.
+            👉 Ask the assistant on the right, in your own words. Its suggestions are the kinds of questions advertisers usually ask,
+            but anything about your campaigns works. Try comparing two of them.
           </p>
-          <p className="muted">
-            Each test account in the top bar tells a different story. All companies and numbers are made up. A demo by Jake.
+          <p className="hint">
+            💡 New to ad tech? Ask ChatGPT: <em>"What questions would an advertiser have about the performance of their campaigns?"</em>{' '}
+            Then bring them here.
           </p>
-          <button onClick={closeWelcome}>Got it</button>
+          <p className="small">
+            Each test account in the top bar tells a different story. All companies and numbers are made up.
+          </p>
+          <button onClick={closeWelcome}>Let's go →</button>
         </div>
       )}
       {!open && (

@@ -118,11 +118,17 @@ article.agent { background: #f7f7f9; border-radius: 12px 12px 12px 2px; padding:
 .ask input { flex: 1; font: inherit; padding: 9px 12px; border: 1px solid #d4d4dc; border-radius: 8px; }
 .ask button { background: var(--brand); color: #fff; border-color: var(--brand); }
 
-/* Welcome note, pointing at the chat panel */
-.welcome { position: fixed; top: 90px; right: calc(var(--panel-w) + 22px); width: 340px; background: #fff; border: 1px solid #d9d4fb; border-radius: 14px; padding: 18px 20px; box-shadow: 0 12px 32px rgba(40, 30, 120, .18); z-index: 6; font-size: 14.5px; }
-.welcome::after { content: ''; position: absolute; top: 28px; right: -9px; width: 16px; height: 16px; background: #fff; border-top: 1px solid #d9d4fb; border-right: 1px solid #d9d4fb; transform: rotate(45deg); }
-.welcome p { margin: 0 0 10px; }
-.welcome button { background: var(--brand); color: #fff; border-color: var(--brand); }
+/* Welcome note: deliberately louder than the console, so it reads as the demo's intro */
+.welcome { position: fixed; top: 72px; right: calc(var(--panel-w) + 26px); width: 440px; background: #fffdf5; border: 3px solid var(--ink); border-radius: 20px; padding: 30px 28px 24px; box-shadow: 8px 8px 0 var(--brand); z-index: 6; font-size: 15.5px; transform: rotate(-0.6deg); }
+.welcome::after { content: ''; position: absolute; top: 40px; right: -13px; width: 20px; height: 20px; background: #fffdf5; border-top: 3px solid var(--ink); border-right: 3px solid var(--ink); transform: rotate(45deg); }
+.welcome h2 { font-size: 26px; line-height: 1.2; margin: 6px 0 12px; }
+.welcome p { margin: 0 0 12px; }
+.welcome .lead strong:first-child { background: #ffe066; padding: 1px 5px; border-radius: 4px; }
+.welcome .hint { background: var(--brand-soft); border-radius: 12px; padding: 10px 12px; font-size: 14.5px; }
+.welcome .small { color: var(--ink-2); font-size: 13px; }
+.sticker { position: absolute; top: -16px; left: 22px; background: #ffe066; border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 700; transform: rotate(-3deg); }
+.welcome button { background: var(--brand); color: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 9px 20px; font-weight: 700; box-shadow: 3px 3px 0 var(--ink); }
+.welcome button:hover { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--ink); }
 
 /* Smaller screens: a narrower panel, then a full-screen panel over the page */
 @media (max-width: 1200px) {
@@ -133,7 +139,7 @@ article.agent { background: #f7f7f9; border-radius: 12px 12px 12px 2px; padding:
   .sidebar { display: none; }
   .with-panel .workspace { margin-right: 0; }
   .panel { width: 100%; }
-  .welcome { right: 50%; transform: translateX(50%); width: min(340px, 90vw); }
+  .welcome { right: 50%; transform: translateX(50%); width: min(440px, 92vw); }
   .welcome::after { display: none; }
 }
 
