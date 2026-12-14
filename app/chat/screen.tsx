@@ -36,8 +36,11 @@ export async function ChatScreen({ sessionId }: { sessionId?: string }) {
 
 // The agent's own address comes from configuration, never from the request's Host
 // header: a caller could set that to any server and make this one send it the cookie.
+// On Vercel it's the production address: each deployment's own address sits behind
+// Vercel's Deployment Protection, which would refuse this server-to-server call.
 const AGENT_ORIGIN =
-  process.env.APP_ORIGIN ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
+  process.env.APP_ORIGIN ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
 
 // Ask the agent whether this buyer may open the conversation before showing it.
 // An empty POST prepares a session without sending anything. Vercel eve answers

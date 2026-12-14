@@ -1,0 +1,7 @@
+.env*
+.vercel
+.eve
+.next
+dist
+node_modules
+*.tsbuildinfo
