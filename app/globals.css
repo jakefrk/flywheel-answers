@@ -137,14 +137,15 @@ article.agent { background: #f7f7f9; border-radius: 12px 12px 12px 2px; padding:
 /* Welcome note: deliberately louder than the console, so it reads as the demo's intro */
 .welcome { position: fixed; top: 72px; right: calc(var(--panel-w) + 26px); width: 440px; background: #fffdf5; border: 3px solid var(--ink); border-radius: 20px; padding: 30px 28px 24px; box-shadow: 8px 8px 0 var(--brand); z-index: 6; font-size: 15.5px; transform: rotate(-0.6deg); }
 .welcome::after { content: ''; position: absolute; top: 40px; right: -13px; width: 20px; height: 20px; background: #fffdf5; border-top: 3px solid var(--ink); border-right: 3px solid var(--ink); transform: rotate(45deg); }
-.welcome h2 { font-size: 26px; line-height: 1.2; margin: 6px 0 12px; }
+.welcome h2 { font-size: 26px; line-height: 1.2; margin: 6px 0 12px; padding-right: 36px; }
 .welcome p { margin: 0 0 12px; }
 .welcome .lead strong:first-child { background: #ffe066; padding: 1px 5px; border-radius: 4px; }
 .welcome .hint { background: var(--brand-soft); border-radius: 12px; padding: 10px 12px; font-size: 14.5px; }
 .welcome .small { color: var(--ink-2); font-size: 13px; }
 .sticker { position: absolute; top: -16px; left: 22px; background: #ffe066; border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 700; transform: rotate(-3deg); }
-.welcome button { background: var(--brand); color: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 9px 20px; font-weight: 700; box-shadow: 3px 3px 0 var(--ink); }
-.welcome button:hover { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--ink); }
+.welcome .small { margin-bottom: 0; }
+.welcome-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 20px; line-height: 1; font-weight: 700; box-shadow: 2px 2px 0 var(--ink); }
+.welcome-close:hover { background: #ffe066; border-color: var(--ink); }
 
 /* Smaller screens: a narrower panel, then a full-screen panel over the page */
 @media (max-width: 1200px) {

@@ -100,6 +100,9 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
       {welcome && (
         <div className="welcome" role="dialog" aria-label="Your intro to Jake's app">
           <span className="sticker">👋 Your intro to Jake's app</span>
+          <button className="welcome-close" onClick={closeWelcome} aria-label="Close the intro">
+            ×
+          </button>
           <h2>Welcome to Flywheel Answers!</h2>
           <p className="lead">
             <strong>You are an advertiser.</strong> You buy ads through <strong>Flywheel</strong>, an ad platform that streaming
@@ -118,7 +121,6 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
           <p className="small">
             Each test account in the top bar tells a different story. All companies and numbers are made up.
           </p>
-          <button onClick={closeWelcome}>Let's go →</button>
         </div>
       )}
       {!open && (
