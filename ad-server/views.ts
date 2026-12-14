@@ -55,6 +55,7 @@ function campaignForBuyer(campaign: Campaign) {
     buyerName: campaign.buyerName,
     category: campaign.category,
     name: campaign.name,
+    publisher: campaign.publisher,
     inventory: campaign.inventory,
     bidCpm: campaign.bidCpm,
     floors: campaign.floors,

@@ -11,8 +11,13 @@ function suggestionsFor(path: string, campaignIds: string[]) {
   if (path.startsWith('/campaigns/'))
     return [`Why is ${id} under-delivering?`, `What should I fix first on ${id}?`, 'Did my media files cost me impressions?']
   if (path.startsWith('/reports')) return ["Why isn't my delivery closer to 100%?", 'Which problems are still happening?']
-  if (path.startsWith('/inventory')) return ['Do my media files meet the specs?', 'Is my bid above the floor?']
-  return [`Why isn't ${id} spending?`, 'Which advertisers am I competing with?', 'Can a person look at this?']
+  if (path.startsWith('/inventory')) return ['Do my media files meet the specs?', 'Which of my campaigns bid under the floor?']
+  return [
+    `Why isn't ${id} spending?`,
+    'How are my Goose+ campaigns doing compared to ViewTube?',
+    'Which advertisers am I competing with?',
+    'Can a person look at this?',
+  ]
 }
 
 export function Shell({ buyerId, campaignIds, children }: { buyerId: string; campaignIds: string[]; children: ReactNode }) {
@@ -75,9 +80,10 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
           <span className="sticker">👋 Your intro to Jake's app</span>
           <h2>Welcome to Flywheel Answers!</h2>
           <p className="lead">
-            <strong>You are an advertiser.</strong> Your campaigns run on <strong>Goose+</strong>, a streaming service whose ads are
-            delivered by the <strong>Flywheel</strong> ad server. Some of them aren't delivering everything you paid to reach, and you
-            want to know why.
+            <strong>You are an advertiser.</strong> You buy ads through <strong>Flywheel DSP</strong>, and your campaigns run on streaming
+            services, apps and TV networks such as <strong>Goose+</strong>, <strong>Hula</strong> and <strong>ViewTube</strong>, which
+            all deliver their ads through the <strong>Flywheel</strong> ad server. Some of your campaigns aren't delivering everything
+            you paid to reach, and you want to know why.
           </p>
           <p>
             👉 Ask the assistant on the right, in your own words. Its suggestions are the kinds of questions advertisers usually ask,

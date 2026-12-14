@@ -75,6 +75,7 @@ export function onlyExpectedFields(raw: any): BuyerCampaign {
     buyerName: String(raw.buyerName),
     category: String(raw.category),
     name: String(raw.name),
+    publisher: String(raw.publisher ?? ''),
     inventory: String(raw.inventory ?? ''),
     bidCpm: Number(raw.bidCpm),
     floors: { daytime: Number(raw.floors.daytime), evening: Number(raw.floors.evening) },

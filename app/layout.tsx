@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import './globals.css'
 
-export const metadata = { title: 'Goose+ · Flywheel Answers' }
+export const metadata = { title: 'Flywheel Answers' }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

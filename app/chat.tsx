@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useEveAgent } from 'eve/react'
 import { openInteractions } from 'eve/events'
 import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 // What the buyer sees while a tool runs, by its state.
 const DONE = new Set(['completed'])
@@ -73,9 +74,9 @@ export function Chat({
         <article key={message.id} className={message.role === 'user' ? 'you' : 'agent'}>
           {message.parts.map((part, index) => {
             if (part.type === 'text')
-              // Markdown is rendered without raw HTML, so text the model repeats
+              // Tables (for comparisons) come from remark-gfm. Markdown is rendered without raw HTML, so text the model repeats
               // from anywhere can't inject a script into the page.
-              return message.role === 'user' ? <p key={part.id ?? index}>{part.text}</p> : <Markdown key={part.id ?? index}>{part.text}</Markdown>
+              return message.role === 'user' ? <p key={part.id ?? index}>{part.text}</p> : <Markdown key={part.id ?? index} remarkPlugins={[remarkGfm]}>{part.text}</Markdown>
             if (part.type === 'tool' && part.kind !== 'control')
               return (
                 <p key={part.callId} className="step">

@@ -5,7 +5,7 @@ import { buyerFrom } from '../lib/buyer.ts'
 
 export default defineTool({
   description:
-    "List the signed-in buyer's campaigns with their totals: ID, name, inventory type (CTV, Web, In-app, Live, On-demand, Premium, Linear, FAST), bid, eligible opportunities, impressions and the share delivered. Use it to find a campaign, or to compare campaigns before looking at one in detail.",
+    "List the signed-in buyer's campaigns with their totals: ID, name, publisher, inventory type (CTV, Web, In-app, Live, On-demand, Premium, Linear, FAST), bid, eligible opportunities, impressions and the share delivered. Use it to find a campaign, or to compare campaigns before looking at one in detail.",
   inputSchema: z.object({}),
   label: { start: () => 'Finding your campaigns' },
   async execute(_input, ctx) {
@@ -16,6 +16,7 @@ export default defineTool({
       return {
         id: c.id,
         name: c.name,
+        publisher: c.publisher,
         inventory: c.inventory,
         bidCpm: `$${c.bidCpm}`,
         eligible,

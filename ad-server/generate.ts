@@ -3,7 +3,8 @@
 // The randomness starts from a fixed number, so everyone gets exactly the same data
 // every time. That keeps tests and demos repeatable.
 import { advertisers, type Advertiser } from './advertisers.ts'
-import { buildIssue, dates, FLOORS, noLosses, sum } from './build.ts'
+import { buildIssue, dates, noLosses, sum } from './build.ts'
+import { GOOSE_PLUS, publishers, type Publisher } from './publishers.ts'
 import type { Campaign, Issue } from './records.ts'
 import { MEDIA_LIMITS, reasonNames, type LossReason } from './reasons.ts'
 
@@ -61,10 +62,13 @@ export function generateMoreCampaigns(): Campaign[] {
   advertisers.forEach((advertiser, a) => {
     const total = TEST_BUYERS.includes(advertiser.id) ? 15 : 5 + ((a * 7) % 8)
     for (let k = 1; k < total; k++) {
-      const inventory = INVENTORY[(a + k) % INVENTORY.length]
+      // Spread each buyer's campaigns over the publishers, each on inventory that publisher sells.
+      const publisher = publishers[(a + k) % publishers.length]
+      const inventory = publisher.inventory[(a + 3 * k) % publisher.inventory.length]
       more.push(
         generateCampaign(advertiser, number++, {
           name: THEMES[(a + k) % THEMES.length], // 14 different names for a buyer with 15
+          publisher,
           inventory,
           // Junipeak is the small advertiser: all its campaigns stay in the long tail.
           small: advertiser.id === 'junipeak-brewing',
@@ -84,8 +88,11 @@ export function generateCampaigns(): Campaign[] {
 function generateCampaign(
   advertiser: Advertiser,
   number: number,
-  extra?: { name: string; inventory: string; small: boolean },
+  extra?: { name: string; publisher: Publisher; inventory: string; small: boolean },
 ): Campaign {
+  // The original one-per-advertiser campaigns all run on Goose+, so their stories stay the same.
+  const publisher = extra?.publisher ?? GOOSE_PLUS
+  const floors = publisher.floors
   const random = randomFrom(number * 7919)
   for (let i = 0; i < 5; i++) random() // the first few values from nearby seeds look alike
   const between = (low: number, high: number) => low + random() * (high - low)
@@ -100,7 +107,8 @@ function generateCampaign(
   const total = low * (high / low) ** random() // spreads sizes evenly between small and large
 
   // Only a campaign that bids under the evening floor can lose to it.
-  const bidCpm = story === 'belowFloor' ? whole(9, 21) : whole(22, 38)
+  // (On Goose+ these are $9 to $21, and $22 to $38.)
+  const bidCpm = story === 'belowFloor' ? whole(floors.daytime - 5, floors.evening - 1) : whole(floors.evening, floors.evening + 16)
 
   // The share of opportunities lost to each reason.
   const share = noLosses()
@@ -112,7 +120,7 @@ function generateCampaign(
   share.neverPlayed = between(0.005, 0.02)
   share.unknown = between(0, 0.004)
   if (story !== 'healthy') share[story] = between(0.2, 0.6)
-  if (story === 'belowFloor' && bidCpm < FLOORS.daytime) share.belowFloor = 0.88 // too low all day
+  if (story === 'belowFloor' && bidCpm < floors.daytime) share.belowFloor = 0.88 // too low all day
 
   const changeDay = whole(3, 6)
   const daily = dates.map((date, day) => {
@@ -140,25 +148,25 @@ function generateCampaign(
   const fileName = `${advertiser.id}-30s.mp4`
   const mediaFileCause = choose(
     [
-      `${fileName} took ${whole(620, 4200).toLocaleString('en-US')} ms to respond. Goose+'s limit is ${MEDIA_LIMITS.maxResponseMs} ms.`,
-      `${fileName} has a bitrate of ${(whole(9, 95) * 100).toLocaleString('en-US')} kbps. Goose+'s minimum is ${MEDIA_LIMITS.minBitrateKbps.toLocaleString('en-US')} kbps.`,
+      `${fileName} took ${whole(620, 4200).toLocaleString('en-US')} ms to respond. ${publisher.name}'s limit is ${MEDIA_LIMITS.maxResponseMs} ms.`,
+      `${fileName} has a bitrate of ${(whole(9, 95) * 100).toLocaleString('en-US')} kbps. ${publisher.name}'s minimum is ${MEDIA_LIMITS.minBitrateKbps.toLocaleString('en-US')} kbps.`,
       `${advertiser.id}-30s.webm is a WebM file. Only ${MEDIA_LIMITS.format} is accepted.`,
     ],
     () => 1,
   )
 
   const causes: Record<LossReason, string> = {
-    noBid: "No bid arrived. The reason is in the buyer's DSP.",
+    noBid: "No bid arrived from Flywheel DSP. Budget, pacing or targeting settings held it back.",
     bidTooLate: `Bids arrived after ${whole(320, 900)} ms on average. The auction closes at 300 ms.`,
     belowFloor:
-      bidCpm < FLOORS.daytime
-        ? `The campaign bid a $${bidCpm} CPM. The floor is $${FLOORS.daytime} in the daytime and $${FLOORS.evening} in the evening.`
-        : `The campaign bid a $${bidCpm} CPM in the evening, when the floor is $${FLOORS.evening}.`,
+      bidCpm < floors.daytime
+        ? `The campaign bid a $${bidCpm} CPM. The floor is $${floors.daytime} in the daytime and $${floors.evening} in the evening.`
+        : `The campaign bid a $${bidCpm} CPM in the evening, when the floor is $${floors.evening}.`,
     higherBid: 'Another eligible buyer bid more.',
     slotReserved: 'The slot was reserved for another buyer.',
     awaitingReview: `${fileName} was waiting for approval until ${dates[changeDay]}.`,
     publisherRule: "Not eligible under the publisher's rules.",
-    categoryBlocked: `The publisher doesn't accept ads in this category: ${advertiser.name.endsWith('Streaming') ? 'Music and Video Streaming Services' : advertiser.category}.`,
+    categoryBlocked: `${publisher.name} doesn't accept ads in this category: ${advertiser.name.endsWith('Streaming') ? 'Music and Video Streaming Services' : advertiser.category}.`,
     mediaFile: mediaFileCause,
     frequencyCap: `Viewers had already seen this ad ${whole(3, 6)} times that day, the most this campaign's own frequency cap allows.`,
     experienceCap: 'The ad break had already reached its limit for ad time or repeated ads.',
@@ -182,9 +190,10 @@ function generateCampaign(
     category: advertiser.category,
     name: extra?.name ?? `${advertiser.name}, December 2026`,
     // Taken from the number, not the random draws, so the original campaigns stay the same.
-    inventory: extra?.inventory ?? INVENTORY[number % INVENTORY.length],
+    publisher: publisher.name,
+    inventory: extra?.inventory ?? publisher.inventory[number % publisher.inventory.length],
     bidCpm,
-    floors: FLOORS,
+    floors,
     daily,
     issues,
     confidential: { averageWinningCpm: Math.round((bidCpm + between(0.05, 9)) * 100) / 100 },

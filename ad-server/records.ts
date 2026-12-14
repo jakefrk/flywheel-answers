@@ -1,4 +1,4 @@
-// Pretend records for a made-up streaming service, Goose+, owned by XYZ Media Corp.
+// Pretend records from Flywheel, a made-up ad server that many made-up publishers use.
 // This holds confidential data. Nothing outside ad-server/ should import it.
 import { generateCampaigns, generateMoreCampaigns } from './generate.ts'
 import { mainExample } from './main-example.ts'
@@ -32,6 +32,8 @@ export type Campaign = {
   buyerName: string
   category: string
   name: string
+  // The publisher the campaign runs on, such as Goose+ or Hula.
+  publisher: string
   // Where the ads run: CTV, Web, In-app, Live, On-demand, Premium, Linear or FAST.
   inventory: string
   bidCpm: number

@@ -4,7 +4,7 @@ import { getCampaign } from '../lib/ad-server.ts'
 import { buyerFrom } from '../lib/buyer.ts'
 
 export default defineTool({
-  description: 'Get example bids for one loss reason in a campaign, as evidence the buyer can pass to their DSP or creative team.',
+  description: 'Get example bids for one loss reason in a campaign, as evidence the buyer can pass to their creative team or to support.',
   inputSchema: z.object({ campaignId: z.string(), reason: z.string().describe('A loss reason from the summary, such as mediaFile') }),
   label: { start: () => 'Pulling example bids' },
   async execute({ campaignId, reason }, ctx) {

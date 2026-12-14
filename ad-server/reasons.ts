@@ -3,7 +3,7 @@
 // Codes come from the IAB Tech Lab's OpenRTB 3.0 list of loss reasons, where one fits.
 // 500 and up are ours: the standard reserves that range for each exchange to define.
 export const reasons = {
-  noBid: { code: null, label: "The buyer's DSP didn't bid" },
+  noBid: { code: null, label: "Flywheel DSP didn't bid" },
   bidTooLate: { code: 2, label: 'The bid arrived too late' },
   belowFloor: { code: 100, label: 'The bid was below the floor price' },
   higherBid: { code: 102, label: 'Another buyer bid more' },

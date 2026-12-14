@@ -15,8 +15,8 @@ const BUYER_CAN_FIX: LossReason[] = ['mediaFile', 'awaitingReview', 'belowFloor'
 // Where in the ad's path each loss happened. "Didn't win" and "won but never
 // played" are different problems with different owners, so we never mix them.
 const STAGE: Record<LossReason, string> = {
-  noBid: "Your DSP didn't bid",
-  bidTooLate: "Your DSP didn't bid",
+  noBid: "Flywheel DSP didn't bid",
+  bidTooLate: "Flywheel DSP didn't bid",
   belowFloor: "Didn't qualify",
   awaitingReview: "Didn't qualify",
   mediaFile: "Didn't qualify",
@@ -29,13 +29,13 @@ const STAGE: Record<LossReason, string> = {
 
 const WHAT_TO_DO: Record<LossReason, string> = {
   mediaFile:
-    "If the file is slow to load, host it on a faster CDN. If it misses Goose+'s specs, such as bitrate, re-encode it. Then ask for it to be checked again.",
+    "If the file is slow to load, host it on a faster CDN. If it misses the publisher's specs, such as bitrate, re-encode it. Then ask for it to be checked again.",
   awaitingReview: 'Upload media files earlier, so approval is done before the campaign starts.',
   belowFloor: 'Bid at least the floor for the times of day you want to reach.',
   higherBid: 'Other buyers bid more for these. Raising your bid is the lever you control.',
-  bidTooLate: 'Ask your DSP why its bids are arriving after the auction closes.',
-  noBid: "Ask your DSP why it didn't bid. Budget, pacing and targeting settings live there.",
-  frequencyCap: "Your own campaign's frequency cap stopped these. Loosen it in your DSP, or add more media files.",
+  bidTooLate: 'Bids arrived after the auction closed. Open a support case so the Flywheel DSP team can look at response times.',
+  noBid: "Check the campaign's budget, pacing and targeting in Flywheel DSP: one of them held these bids back.",
+  frequencyCap: "Your own campaign's frequency cap stopped these. Loosen it in the campaign's settings, or add more media files.",
   notAvailable: "These weren't available to your campaign. Nothing to change on your side. Support can talk it through.",
   neverPlayed: 'The viewer left before the ad played. Nothing to change on your side.',
   unknown: "The ad server didn't record why. Support can look into it.",

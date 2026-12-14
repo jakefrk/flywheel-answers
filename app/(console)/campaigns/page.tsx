@@ -26,7 +26,7 @@ export default async function CampaignsPage() {
       <section className="card">
         <table>
           <thead>
-            <tr><th>Campaign</th><th>Inventory</th><th>Status</th><th>Bid</th><th>Eligible</th><th>Impressions</th><th>Delivered</th></tr>
+            <tr><th>Campaign</th><th>Publisher</th><th>Inventory</th><th>Status</th><th>Bid</th><th>Eligible</th><th>Impressions</th><th>Delivered</th></tr>
           </thead>
           <tbody>
             {all.map(({ c, t }) => (
@@ -35,6 +35,7 @@ export default async function CampaignsPage() {
                   <Link href={`/campaigns/${c.id}`}>{c.name}</Link>
                   <small className="muted block">{c.id}</small>
                 </td>
+                <td>{c.publisher}</td>
                 <td>{c.inventory}</td>
                 <td><Status delivered={t.delivered} /></td>
                 <td>${c.bidCpm} CPM</td>

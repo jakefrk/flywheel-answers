@@ -24,6 +24,7 @@ export const mainExample: Campaign = {
   buyerName: 'Alder & Finch',
   category: 'Clothing and Accessories',
   name: 'Alder & Finch, Christmas 2026',
+  publisher: 'Goose+',
   inventory: 'CTV',
   bidCpm,
   floors: FLOORS,
@@ -42,7 +43,7 @@ export const mainExample: Campaign = {
     },
   })),
   issues: [
-    buildIssue(number, 'noBid', noBid, bidCpm, "No bid arrived. The reason is in the buyer's DSP."),
+    buildIssue(number, 'noBid', noBid, bidCpm, "No bid arrived from Flywheel DSP. Budget, pacing or targeting settings held it back."),
     buildIssue(number, 'higherBid', higherBid, bidCpm, 'Another eligible buyer bid more.'),
     buildIssue(number, 'belowFloor', belowFloor, bidCpm, 'The campaign bid a $20 CPM in the evening, when the floor is $22.'),
     buildIssue(number, 'mediaFile', slowFile, bidCpm, "holiday-30s-v2.mp4 took 2,900 ms to respond. Goose+'s limit is 500 ms."),

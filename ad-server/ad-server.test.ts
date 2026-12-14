@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { advertisers } from './advertisers.ts'
+import { publishers } from './publishers.ts'
 import { sum } from './build.ts'
 import { generateCampaigns, generateMoreCampaigns, ISSUE_THRESHOLD } from './generate.ts'
 import { campaigns, type Campaign } from './records.ts'
@@ -50,6 +51,13 @@ test('the data is varied', () => {
     assert.equal(new Set(campaigns.filter((c) => c.buyerId === id).map((c) => c.name)).size, 15)
   }
   assert.equal(new Set(campaigns.map((c) => c.inventory)).size, 8)
+  // Every publisher is used, and each campaign runs on inventory its publisher sells, at or above its floors.
+  assert.equal(new Set(campaigns.map((c) => c.publisher)).size, publishers.length)
+  for (const c of campaigns) {
+    const p = publishers.find((x) => x.name === c.publisher)!
+    assert.ok(p.inventory.includes(c.inventory), `${c.id} ${c.inventory} on ${c.publisher}`)
+    assert.deepEqual(c.floors, p.floors)
+  }
   // Junipeak stays small, and every Emberlyn campaign is turned away.
   assert.ok(campaigns.filter((c) => c.buyerId === 'junipeak-brewing').every((c) => eligible(c) < 20_000))
   assert.ok(campaigns.filter((c) => c.buyerId === 'emberlyn-streaming').every((c) => sum(c.daily.map((d) => d.impressions)) === 0))

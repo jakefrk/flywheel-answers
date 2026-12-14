@@ -145,3 +145,8 @@ article.agent { background: #f7f7f9; border-radius: 12px 12px 12px 2px; padding:
 
 /* Dims everything except the chat panel and the welcome note */
 .scrim { position: fixed; inset: 0; background: rgba(12, 12, 20, .55); z-index: 3; }
+
+/* Comparison tables in the chat */
+article.agent table { display: block; overflow-x: auto; font-size: 13px; margin: 10px 0; }
+article.agent th, article.agent td { padding: 6px 8px; font-size: 13px; vertical-align: top; }
+article.agent th { background: #ececf3; }
