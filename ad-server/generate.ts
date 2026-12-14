@@ -103,8 +103,8 @@ function generateCampaign(advertiser: Advertiser, number: number): Campaign {
   const fileName = `${advertiser.id}-30s.mp4`
   const mediaFileCause = choose(
     [
-      `${fileName} took ${whole(620, 4200).toLocaleString('en-US')} ms to respond. Harborlight's limit is ${MEDIA_LIMITS.maxResponseMs} ms.`,
-      `${fileName} has a bitrate of ${(whole(9, 95) * 100).toLocaleString('en-US')} kbps. Harborlight's minimum is ${MEDIA_LIMITS.minBitrateKbps.toLocaleString('en-US')} kbps.`,
+      `${fileName} took ${whole(620, 4200).toLocaleString('en-US')} ms to respond. Goose+'s limit is ${MEDIA_LIMITS.maxResponseMs} ms.`,
+      `${fileName} has a bitrate of ${(whole(9, 95) * 100).toLocaleString('en-US')} kbps. Goose+'s minimum is ${MEDIA_LIMITS.minBitrateKbps.toLocaleString('en-US')} kbps.`,
       `${advertiser.id}-30s.webm is a WebM file. Only ${MEDIA_LIMITS.format} is accepted.`,
     ],
     () => 1,

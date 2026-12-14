@@ -1,4 +1,4 @@
-// Pretend records for a made-up streaming publisher, Harborlight TV.
+// Pretend records for a made-up streaming service, Goose+, owned by XYZ Media Corp.
 // This holds confidential data. Nothing outside ad-server/ should import it.
 import { generateCampaigns } from './generate.ts'
 import { mainExample } from './main-example.ts'

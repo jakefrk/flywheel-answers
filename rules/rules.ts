@@ -29,7 +29,7 @@ const STAGE: Record<LossReason, string> = {
 
 const WHAT_TO_DO: Record<LossReason, string> = {
   mediaFile:
-    "If the file is slow to load, host it on a faster CDN. If it misses Harborlight's specs, such as bitrate, re-encode it. Then ask for it to be checked again.",
+    "If the file is slow to load, host it on a faster CDN. If it misses Goose+'s specs, such as bitrate, re-encode it. Then ask for it to be checked again.",
   awaitingReview: 'Upload media files earlier, so approval is done before the campaign starts.',
   belowFloor: 'Bid at least the floor for the times of day you want to reach.',
   higherBid: 'Other buyers bid more for these. Raising your bid is the lever you control.',

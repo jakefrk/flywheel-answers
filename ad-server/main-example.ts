@@ -44,8 +44,8 @@ export const mainExample: Campaign = {
     buildIssue(number, 'noBid', noBid, bidCpm, "No bid arrived. The reason is in the buyer's DSP."),
     buildIssue(number, 'higherBid', higherBid, bidCpm, 'Another eligible buyer bid more.'),
     buildIssue(number, 'belowFloor', belowFloor, bidCpm, 'The campaign bid a $20 CPM in the evening, when the floor is $22.'),
-    buildIssue(number, 'mediaFile', slowFile, bidCpm, "holiday-30s-v2.mp4 took 2,900 ms to respond. Harborlight's limit is 500 ms."),
-    buildIssue(number, 'mediaFile', lowBitrate, bidCpm, "holiday-15s-v2.mp4 has a bitrate of 4,500 kbps. Harborlight's minimum is 10,000 kbps."),
+    buildIssue(number, 'mediaFile', slowFile, bidCpm, "holiday-30s-v2.mp4 took 2,900 ms to respond. Goose+'s limit is 500 ms."),
+    buildIssue(number, 'mediaFile', lowBitrate, bidCpm, "holiday-15s-v2.mp4 has a bitrate of 4,500 kbps. Goose+'s minimum is 10,000 kbps."),
     buildIssue(number, 'publisherRule', publisherRule, bidCpm, "Not eligible under the publisher's rules.", {
       detail: 'Competitive separation: a competing ad was already in the break.',
       otherBuyer: 'Larkspur Denim',

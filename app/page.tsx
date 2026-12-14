@@ -4,7 +4,7 @@ import { TEST_BUYERS } from '../lib/session.ts'
 export default function SignInPage() {
   return (
     <main className="narrow">
-      <h1>Harborlight TV</h1>
+      <h1>Goose+</h1>
       <p className="muted">Ask why your campaign isn't spending, and what to change.</p>
       <h2>Sign in as a test buyer</h2>
       <p className="muted">A real publisher would use its own sign-in. These advertisers are made up.</p>

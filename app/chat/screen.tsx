@@ -20,7 +20,7 @@ export async function ChatScreen({ sessionId }: { sessionId?: string }) {
     <main className="narrow">
       <header className="top">
         <span>
-          Harborlight TV · signed in as <strong>{buyer.name}</strong>
+          Goose+ · signed in as <strong>{buyer.name}</strong>
         </span>
         <span className="actions">
           <a href="/chat">New conversation</a>
