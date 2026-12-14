@@ -21,7 +21,7 @@ const STAGE: Record<LossReason, string> = {
   awaitingReview: "Didn't qualify",
   mediaFile: "Didn't qualify",
   frequencyCap: "Didn't qualify",
-  notAvailable: "Didn't qualify",
+  notAvailable: 'Not available',
   higherBid: 'Lost the auction',
   neverPlayed: "Won, but didn't play",
   unknown: 'Not recorded',

@@ -69,4 +69,5 @@ test('"didn\'t win" and "won but didn\'t play" are kept apart', () => {
   const stageOf = (reason: string) => result.problems.find((p) => p.reason === reason)?.stage
   assert.equal(stageOf('higherBid'), 'Lost the auction')
   assert.equal(stageOf('neverPlayed'), "Won, but didn't play")
+  assert.equal(stageOf('notAvailable'), 'Not available')
 })
