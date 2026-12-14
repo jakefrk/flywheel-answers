@@ -49,7 +49,7 @@ npm test
 - `app/chat/chat.tsx`: messages, progress lines while the agent looks things up, and the approval card before a support case.
 - `app/chat/[sessionId]/`: each conversation has its own link, so a reload brings it back. Only the buyer who started it can open it; anyone else sees the same "doesn't exist" page as for a made-up link.
 
-Live at https://flywheel-answers.vercel.app. Flywheel runs on AWS (see `infra/README.md`); the deployed app reaches it with `FLYWHEEL_URL` and `FLYWHEEL_ROLE_ARN`, through Vercel OIDC, with no stored AWS key.
+Live at https://flywheel-answers.vercel.app. Code: https://github.com/jakefrk/flywheel-answers. Flywheel runs on AWS (see `infra/README.md`); the deployed app reaches it with `FLYWHEEL_URL` and `FLYWHEEL_ROLE_ARN`, through Vercel OIDC, with no stored AWS key.
 
 Deployed, set `SESSION_SECRET` (signs the login cookie) and, if the app isn't reached at its Vercel deployment address, `APP_ORIGIN` (where the server checks who may open a conversation).
 
