@@ -9,12 +9,34 @@ import { Chat } from '../chat.tsx'
 function suggestionsFor(path: string, campaignIds: string[]) {
   const id = path.match(/^\/campaigns\/([^/]+)/)?.[1] ?? campaignIds[0] ?? 'my campaign'
   if (path.startsWith('/campaigns/'))
-    return [`Why is ${id} under-delivering?`, `What should I fix first on ${id}?`, 'Did my media files cost me impressions?']
-  if (path.startsWith('/reports')) return ["Why isn't my delivery closer to 100%?", 'Which problems are still happening?']
-  if (path.startsWith('/inventory')) return ['Do my media files meet the specs?', 'Which of my campaigns bid under the floor?']
+    return [
+      `Why is ${id} under-delivering?`,
+      `What should I fix first on ${id}?`,
+      'Did my media files cost me impressions?',
+      'Is my bid high enough for evenings?',
+      'Which of these problems are still happening?',
+    ]
+  if (path.startsWith('/reports'))
+    return [
+      "Why isn't my delivery closer to 100%?",
+      'Which problems are still happening?',
+      'Which campaign is delivering the worst, and why?',
+      'Did anything change partway through the month?',
+      'How much of what I lost can I actually fix?',
+    ]
+  if (path.startsWith('/inventory'))
+    return [
+      'Do my media files meet the specs?',
+      'Which of my campaigns bid under the floor?',
+      'Which publishers have the highest floors?',
+      'Would a different publisher work better for my budget?',
+      'Why is evening more expensive?',
+    ]
   return [
     `Why isn't ${id} spending?`,
     'How are my Goose+ campaigns doing compared to ViewTube?',
+    'Which of my campaigns needs attention first?',
+    'Are my media files costing me impressions anywhere?',
     'Which advertisers am I competing with?',
     'Can a person look at this?',
   ]

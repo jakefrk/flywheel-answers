@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useEveAgent } from 'eve/react'
 import { openInteractions } from 'eve/events'
 import Markdown from 'react-markdown'
@@ -34,7 +34,8 @@ export function Chat({
       if (session && session.sessionId !== sessionId) onNewSession(session.sessionId)
     },
   })
-  const input = useRef<HTMLInputElement>(null)
+  // The typed text, so Send can stay disabled while the box is empty.
+  const [text, setText] = useState('')
   const resuming = agent.status === 'resuming'
   const busy = agent.status === 'busy'
   const end = useRef<HTMLDivElement>(null)
@@ -53,20 +54,14 @@ export function Chat({
       {agent.messages.length === 0 && !resuming && (
         <div className="examples">
           <p className="muted">Ask anything about your campaigns, in your own words. For example:</p>
-          {/* Clicking only fills the box. You can edit it before sending. */}
-          {suggestions.map((text) => (
-            <button
-              key={text}
-              className="suggestion"
-              onClick={() => {
-                if (!input.current) return
-                input.current.value = text
-                input.current.focus()
-              }}
-            >
-              {text}
-            </button>
-          ))}
+          {/* Plain examples, not buttons: the visitor should feel free to ask anything. */}
+          <ul className="samples">
+            {suggestions.map((text) => (
+              <li key={text}>
+                <em>{text}</em>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -108,13 +103,21 @@ export function Chat({
         className="ask"
         onSubmit={(event) => {
           event.preventDefault()
-          const input = event.currentTarget.elements.namedItem('message') as HTMLInputElement
-          ask(input.value)
-          input.value = ''
+          ask(text)
+          setText('')
         }}
       >
-        <input ref={input} name="message" placeholder="Ask about your campaigns" disabled={resuming} autoComplete="off" />
-        <button type="submit" disabled={resuming}>Send</button>
+        <input
+          name="message"
+          placeholder="Ask about your campaigns"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          disabled={resuming}
+          autoComplete="off"
+        />
+        <button type="submit" disabled={resuming || !text.trim()}>
+          Send
+        </button>
       </form>
     </section>
   )
