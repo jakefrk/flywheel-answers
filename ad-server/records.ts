@@ -1,6 +1,6 @@
 // Pretend records for a made-up streaming service, Goose+, owned by XYZ Media Corp.
 // This holds confidential data. Nothing outside ad-server/ should import it.
-import { generateCampaigns } from './generate.ts'
+import { generateCampaigns, generateMoreCampaigns } from './generate.ts'
 import { mainExample } from './main-example.ts'
 import type { LossReason } from './reasons.ts'
 
@@ -32,6 +32,8 @@ export type Campaign = {
   buyerName: string
   category: string
   name: string
+  // Where the ads run: CTV, Web, In-app, Live, On-demand, Premium, Linear or FAST.
+  inventory: string
   bidCpm: number
   floors: { daytime: number; evening: number }
   daily: DailyTotals[]
@@ -39,4 +41,4 @@ export type Campaign = {
   confidential: { averageWinningCpm: number }
 }
 
-export const campaigns: Campaign[] = [mainExample, ...generateCampaigns()]
+export const campaigns: Campaign[] = [mainExample, ...generateCampaigns(), ...generateMoreCampaigns()]

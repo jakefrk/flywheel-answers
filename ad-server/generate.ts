@@ -1,4 +1,5 @@
-// Makes one campaign for each of the other 399 advertisers, each with its own story.
+// Makes campaigns for the other 399 advertisers, each with its own story: first one
+// each (the originals, which the tests know by ID), then more for everyone.
 // The randomness starts from a fixed number, so everyone gets exactly the same data
 // every time. That keeps tests and demos repeatable.
 import { advertisers, type Advertiser } from './advertisers.ts'
@@ -42,13 +43,49 @@ const sizes: [number, number, number][] = [
   [300, 20_000, 22], // the long tail, barely bidding
 ]
 
+export const INVENTORY = ['CTV', 'Web', 'In-app', 'Live', 'On-demand', 'Premium', 'Linear', 'FAST']
+
+const THEMES = [
+  'Holiday Push', 'Year-End Sale', 'Brand Awareness', 'New Year Launch', 'Gift Guide', 'Winter Promo',
+  'Retargeting', 'Weekend Flash Sale', 'Game Day', 'Prospecting', 'Loyalty', 'Last-Minute Gifts',
+  'Product Launch', 'Seasonal Favorites', 'Always On',
+]
+
+// The test buyers each get 15 campaigns, so there's plenty to compare.
+// Everyone else gets 5 to 12.
+const TEST_BUYERS = ['alder-finch', 'quillhaven-gallery', 'emberlyn-streaming', 'junipeak-brewing']
+
+export function generateMoreCampaigns(): Campaign[] {
+  const more: Campaign[] = []
+  let number = 6000
+  advertisers.forEach((advertiser, a) => {
+    const total = TEST_BUYERS.includes(advertiser.id) ? 15 : 5 + ((a * 7) % 8)
+    for (let k = 1; k < total; k++) {
+      const inventory = INVENTORY[(a + k) % INVENTORY.length]
+      more.push(
+        generateCampaign(advertiser, number++, {
+          name: THEMES[(a + k) % THEMES.length], // 14 different names for a buyer with 15
+          inventory,
+          // Junipeak is the small advertiser: all its campaigns stay in the long tail.
+          small: advertiser.id === 'junipeak-brewing',
+        }),
+      )
+    }
+  })
+  return more
+}
+
 export function generateCampaigns(): Campaign[] {
   return advertisers
     .filter((a) => a.id !== 'alder-finch')
     .map((advertiser, i) => generateCampaign(advertiser, 5000 + i))
 }
 
-function generateCampaign(advertiser: Advertiser, number: number): Campaign {
+function generateCampaign(
+  advertiser: Advertiser,
+  number: number,
+  extra?: { name: string; inventory: string; small: boolean },
+): Campaign {
   const random = randomFrom(number * 7919)
   for (let i = 0; i < 5; i++) random() // the first few values from nearby seeds look alike
   const between = (low: number, high: number) => low + random() * (high - low)
@@ -59,7 +96,7 @@ function generateCampaign(advertiser: Advertiser, number: number): Campaign {
   }
 
   const story = choose(stories, (s) => s[1])[0]
-  const [low, high] = choose(sizes, (s) => s[2])
+  const [low, high] = extra?.small ? sizes[sizes.length - 1] : choose(sizes, (s) => s[2])
   const total = low * (high / low) ** random() // spreads sizes evenly between small and large
 
   // Only a campaign that bids under the evening floor can lose to it.
@@ -143,7 +180,9 @@ function generateCampaign(advertiser: Advertiser, number: number): Campaign {
     buyerId: advertiser.id,
     buyerName: advertiser.name,
     category: advertiser.category,
-    name: `${advertiser.name}, December 2026`,
+    name: extra?.name ?? `${advertiser.name}, December 2026`,
+    // Taken from the number, not the random draws, so the original campaigns stay the same.
+    inventory: extra?.inventory ?? INVENTORY[number % INVENTORY.length],
     bidCpm,
     floors: FLOORS,
     daily,

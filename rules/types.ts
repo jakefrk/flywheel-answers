@@ -24,6 +24,7 @@ export type BuyerCampaign = {
   buyerName: string
   category: string
   name: string
+  inventory: string
   bidCpm: number
   floors: { daytime: number; evening: number }
   daily: { date: string; eligible: number; impressions: number; lost: Partial<Record<LossReason, number>> }[]

@@ -15,6 +15,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       <p className="crumb"><Link href="/campaigns">Campaigns</Link> / {campaign.id}</p>
       <div className="page-head">
         <h1>{campaign.name}</h1>
+        <span className="muted">{campaign.inventory}</span>
         <Status delivered={t.delivered} />
       </div>
       <Tiles

@@ -13,7 +13,7 @@ export default async function CampaignsPage() {
     <>
       <div className="page-head">
         <h1>Campaigns</h1>
-        <span className="muted">{buyer.name} · Dec 1 to 10, 2026</span>
+        <span className="muted">{buyer.name} · {campaigns.length} campaigns · Dec 1 to 10, 2026</span>
       </div>
       <Tiles
         items={[
@@ -26,15 +26,16 @@ export default async function CampaignsPage() {
       <section className="card">
         <table>
           <thead>
-            <tr><th>Campaign</th><th>Status</th><th>Bid</th><th>Eligible</th><th>Impressions</th><th>Delivered</th></tr>
+            <tr><th>Campaign</th><th>Inventory</th><th>Status</th><th>Bid</th><th>Eligible</th><th>Impressions</th><th>Delivered</th></tr>
           </thead>
           <tbody>
             {all.map(({ c, t }) => (
               <tr key={c.id}>
                 <td>
                   <Link href={`/campaigns/${c.id}`}>{c.name}</Link>
-                  <small className="muted block">{c.id} · {c.category}</small>
+                  <small className="muted block">{c.id}</small>
                 </td>
+                <td>{c.inventory}</td>
                 <td><Status delivered={t.delivered} /></td>
                 <td>${c.bidCpm} CPM</td>
                 <td>{number(t.eligible)}</td>

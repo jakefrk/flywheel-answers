@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process'
 
 const children = [
-  spawn('node', ['ad-server/serve.ts'], { stdio: 'inherit' }),
+  spawn('node', ['--watch', 'ad-server/serve.ts'], { stdio: 'inherit' }),
   spawn('npx', ['next', 'dev', '--port', process.env.PORT ?? '3000'], { stdio: 'inherit' }),
 ]
 const stop = () => {

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { advertisers } from './advertisers.ts'
 import { sum } from './build.ts'
-import { generateCampaigns, ISSUE_THRESHOLD } from './generate.ts'
+import { generateCampaigns, generateMoreCampaigns, ISSUE_THRESHOLD } from './generate.ts'
 import { campaigns, type Campaign } from './records.ts'
 import { reasonNames, type LossReason } from './reasons.ts'
 import { getCampaignForBuyer, getCampaignForSales } from './views.ts'
@@ -40,13 +40,26 @@ test('some tiny campaigns have no logged causes, on purpose', () => {
 test('the data is varied', () => {
   assert.equal(new Set(advertisers.map((a) => a.id)).size, 400)
   assert.equal(new Set(advertisers.map((a) => a.category)).size, 40)
-  assert.equal(new Set(campaigns.map((c) => c.id)).size, 400)
+  // Every campaign ID is unique, every advertiser has at least 5, the test buyers 15.
+  assert.equal(new Set(campaigns.map((c) => c.id)).size, campaigns.length)
+  const perBuyer = (id: string) => campaigns.filter((c) => c.buyerId === id).length
+  assert.ok(advertisers.every((a) => perBuyer(a.id) >= 5))
+  for (const id of ['alder-finch', 'quillhaven-gallery', 'emberlyn-streaming', 'junipeak-brewing']) {
+    assert.equal(perBuyer(id), 15)
+    // Names are distinct within an account, so "compare Gift Guide and Loyalty" is unambiguous.
+    assert.equal(new Set(campaigns.filter((c) => c.buyerId === id).map((c) => c.name)).size, 15)
+  }
+  assert.equal(new Set(campaigns.map((c) => c.inventory)).size, 8)
+  // Junipeak stays small, and every Emberlyn campaign is turned away.
+  assert.ok(campaigns.filter((c) => c.buyerId === 'junipeak-brewing').every((c) => eligible(c) < 20_000))
+  assert.ok(campaigns.filter((c) => c.buyerId === 'emberlyn-streaming').every((c) => sum(c.daily.map((d) => d.impressions)) === 0))
   const counts = campaigns.map(eligible)
   assert.ok(Math.max(...counts) > 5_000_000 && Math.min(...counts) < 5_000)
 })
 
 test('the data is the same every time', () => {
   assert.deepEqual(generateCampaigns(), generateCampaigns())
+  assert.deepEqual(generateMoreCampaigns(), generateMoreCampaigns())
 })
 
 test('no buyer ever receives confidential details', () => {

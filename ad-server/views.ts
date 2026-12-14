@@ -55,6 +55,7 @@ function campaignForBuyer(campaign: Campaign) {
     buyerName: campaign.buyerName,
     category: campaign.category,
     name: campaign.name,
+    inventory: campaign.inventory,
     bidCpm: campaign.bidCpm,
     floors: campaign.floors,
     daily: campaign.daily.map((d) => ({ date: d.date, eligible: d.eligible, impressions: d.impressions, lost: lostForBuyer(d.lost) })),
@@ -63,6 +64,11 @@ function campaignForBuyer(campaign: Campaign) {
       ...notAvailableIssue(campaign.issues.filter((i) => PUBLISHER_ONLY.includes(i.reason))),
     ],
   }
+}
+
+// All of one buyer's campaigns, each with secrets removed.
+export function listForBuyer(buyerId: string) {
+  return campaigns.filter((c) => c.buyerId === buyerId).map(campaignForBuyer)
 }
 
 export function getCampaignForBuyer(campaignId: string, buyerId: string) {

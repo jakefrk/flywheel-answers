@@ -136,3 +136,6 @@ article.agent { background: #f7f7f9; border-radius: 12px 12px 12px 2px; padding:
   .welcome { right: 50%; transform: translateX(50%); width: min(340px, 90vw); }
   .welcome::after { display: none; }
 }
+
+/* Dims everything except the chat panel and the welcome note */
+.scrim { position: fixed; inset: 0; background: rgba(12, 12, 20, .55); z-index: 3; }

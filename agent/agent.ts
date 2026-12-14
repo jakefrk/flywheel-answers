@@ -1,7 +1,7 @@
 import { defineAgent } from 'eve'
 import { defineDynamic } from 'eve/models'
 import { LONG_TAIL_LIMIT } from '../rules/rules.ts'
-import { getCampaign, listCampaigns } from './lib/ad-server.ts'
+import { listCampaigns } from './lib/ad-server.ts'
 import { buyerFrom } from './lib/buyer.ts'
 
 const SMALL = 'anthropic/claude-haiku-5.5'
@@ -13,11 +13,9 @@ const BACKUP = 'openai/gpt-6.2-sol'
 // are all in the long tail get the small model, since they're sent to support anyway.
 // Anyone with a campaign worth investigating gets the strong model.
 async function modelForBuyer(buyerId: string) {
-  for (const { id } of await listCampaigns(buyerId)) {
-    const campaign = await getCampaign(id, buyerId)
-    if (campaign && campaign.daily.reduce((sum, d) => sum + d.eligible, 0) >= LONG_TAIL_LIMIT) return STRONG
-  }
-  return SMALL
+  const campaigns = await listCampaigns(buyerId)
+  const big = campaigns.some((c) => c.daily.reduce((sum, d) => sum + d.eligible, 0) >= LONG_TAIL_LIMIT)
+  return big ? STRONG : SMALL
 }
 
 export default defineAgent({

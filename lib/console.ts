@@ -3,7 +3,7 @@
 // secret removal, so the console and the chat always show the same numbers.
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getCampaign, listCampaigns } from '../agent/lib/ad-server.ts'
+import { listCampaigns } from '../agent/lib/ad-server.ts'
 import type { BuyerCampaign } from '../rules/types.ts'
 import { COOKIE, TEST_BUYERS, verifyBuyer } from './session.ts'
 
@@ -15,9 +15,7 @@ export async function currentBuyer() {
 }
 
 export async function myCampaigns(buyerId: string) {
-  const list = (await listCampaigns(buyerId)) ?? []
-  const campaigns = await Promise.all(list.map(({ id }) => getCampaign(id, buyerId)))
-  return campaigns.filter((c): c is BuyerCampaign => c !== null)
+  return listCampaigns(buyerId)
 }
 
 export function totals(campaign: BuyerCampaign) {

@@ -75,6 +75,7 @@ export function onlyExpectedFields(raw: any): BuyerCampaign {
     buyerName: String(raw.buyerName),
     category: String(raw.category),
     name: String(raw.name),
+    inventory: String(raw.inventory ?? ''),
     bidCpm: Number(raw.bidCpm),
     floors: { daytime: Number(raw.floors.daytime), evening: Number(raw.floors.evening) },
     daily: raw.daily.map((d: any) => ({ date: String(d.date), eligible: Number(d.eligible), impressions: Number(d.impressions), lost: lostByReason(d.lost) })),
@@ -94,8 +95,10 @@ export function onlyExpectedFields(raw: any): BuyerCampaign {
   }
 }
 
-export async function listCampaigns(buyerId: string): Promise<{ id: string; name: string }[]> {
-  return (await call('/buyer/campaigns', buyerId)) ?? []
+// All of the buyer's campaigns in one call, each through the same field allowlist.
+export async function listCampaigns(buyerId: string): Promise<BuyerCampaign[]> {
+  const raw = await call('/buyer/campaigns', buyerId)
+  return Array.isArray(raw) ? raw.map(onlyExpectedFields) : []
 }
 
 export async function getCampaign(campaignId: string, buyerId: string): Promise<BuyerCampaign | null> {

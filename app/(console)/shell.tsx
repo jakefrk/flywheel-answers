@@ -66,6 +66,10 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
   return (
     <div className={open ? 'shell with-panel' : 'shell'}>
       {children}
+ {welcome && (
+        // Dims the console so the note and the chat are what a visitor sees first.
+        <div className="scrim" onClick={closeWelcome} aria-hidden="true" />
+      )}
       {welcome && (
         <div className="welcome" role="dialog" aria-label="About this demo">
           <h2>Welcome to Flywheel Answers</h2>

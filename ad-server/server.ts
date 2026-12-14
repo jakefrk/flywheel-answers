@@ -1,8 +1,7 @@
 // Flywheel, the publisher's ad server, as a small web API. The same code runs on
 // your computer (serve.ts) and on AWS Lambda behind AWS API Gateway (lambda.ts).
 import { type CaseStore, dynamoStore, memoryStore, type SupportCase } from './cases.ts'
-import { campaigns } from './records.ts'
-import { getCampaignForBuyer, getCampaignForSales } from './views.ts'
+import { getCampaignForBuyer, getCampaignForSales, listForBuyer } from './views.ts'
 
 // On your computer only: a shared key proves the caller is our app. On AWS there's
 // no key. AWS API Gateway checks a signature from short-lived AWS credentials,
@@ -31,10 +30,10 @@ export async function route(request: Request): Promise<Response> {
   // buyer's login, never from anything typed in the chat.
   const buyerId = request.headers.get('x-buyer-id')
 
-  // GET /buyer/campaigns: the signed-in buyer's own campaigns
+  // GET /buyer/campaigns: all of the signed-in buyer's campaigns, secrets removed
   if (request.method === 'GET' && parts[0] === 'buyer' && parts[1] === 'campaigns' && !parts[2]) {
     if (!buyerId) return json({ error: 'Missing buyer' }, 400)
-    return json(campaigns.filter((c) => c.buyerId === buyerId).map((c) => ({ id: c.id, name: c.name })))
+    return json(listForBuyer(buyerId))
   }
   // GET /buyer/campaigns/:id: one campaign, with secrets removed (the first layer)
   if (request.method === 'GET' && parts[0] === 'buyer' && parts[1] === 'campaigns' && parts[2]) {

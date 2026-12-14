@@ -24,6 +24,7 @@ export const mainExample: Campaign = {
   buyerName: 'Alder & Finch',
   category: 'Clothing and Accessories',
   name: 'Alder & Finch, Christmas 2026',
+  inventory: 'CTV',
   bidCpm,
   floors: FLOORS,
   daily: dates.map((date, day) => ({
