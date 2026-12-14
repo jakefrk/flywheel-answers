@@ -44,8 +44,18 @@ export function Chat({
     end.current?.scrollIntoView({ behavior: 'smooth' })
   }, [agent.messages.length, busy])
 
+  // How many questions this browser asked in the last hour, for a heads-up near the limit.
+  // The server enforces the real limit; this count is only for the note.
+  const [asked, setAsked] = useState(0)
+  useEffect(() => setAsked(recentQuestions().length), [])
+  const left = LIMITS.perVisitorPerHour - asked
+
   const ask = (text: string) => {
-    if (text.trim() && !resuming) void agent.send(text.trim())
+    if (!text.trim() || resuming) return
+    const times = [...recentQuestions(), Date.now()]
+    localStorage.setItem(ASKED_KEY, JSON.stringify(times))
+    setAsked(times.length)
+    void agent.send(text.trim())
   }
   // Approvals waiting on the buyer, such as "Open a case with the support team?"
   const pending = openInteractions(agent.view).filter((i) => i.request.kind !== 'sign-in' && i.answer === undefined)
@@ -108,6 +118,11 @@ export function Chat({
           setText('')
         }}
       >
+        {left > 0 && left <= 10 && (
+          <p className="limit-note">
+            Approaching this demo's limit: you have {left} more {left === 1 ? 'question' : 'questions'} this hour.
+          </p>
+        )}
         <input
           name="message"
           placeholder="Ask about your campaigns"
@@ -129,8 +144,23 @@ export function Chat({
 function errorText(error: unknown, missingConversation: boolean) {
   const text = String((error as { message?: string })?.message ?? error)
   if (/rate_limited|Too many requests|429/i.test(text))
-    return `This demo allows ${LIMITS.perVisitorPerHour} questions an hour per visitor, to keep bots from running up the bill. Please try again a little later.`
+    return `You've reached this demo's limit of ${LIMITS.perVisitorPerHour} questions an hour. Please try again a little later.`
+  // The AI Gateway spending cap was reached (402).
+  if (/402|budget|payment/i.test(text)) return 'The demo has reached its spending limit for now. Please try again later.'
   if (/message_too_long|413/.test(text)) return `Please keep questions under ${LIMITS.maxMessageLength} characters.`
   if (missingConversation) return 'This conversation could not be found.'
   return 'Something went wrong. Please try again.'
+}
+
+const ASKED_KEY = 'flywheel-asked'
+const HOUR = 60 * 60 * 1000
+
+// Times this browser sent a question in the last hour.
+function recentQuestions(): number[] {
+  try {
+    const all: number[] = JSON.parse(localStorage.getItem(ASKED_KEY) ?? '[]')
+    return all.filter((t) => Date.now() - t < HOUR)
+  } catch {
+    return []
+  }
 }
