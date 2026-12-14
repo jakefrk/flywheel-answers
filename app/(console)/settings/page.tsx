@@ -12,7 +12,7 @@ export default async function SettingsPage() {
       <section className="card form">
         <label>Company<input value={buyer.name} disabled /></label>
         <label>Account ID<input value={buyer.id} disabled /></label>
-        <label>Buying through<input value="Flywheel DSP" disabled /></label>
+        <label>Buying through<input value="Flywheel" disabled /></label>
         <label>Billing contact<input value="" placeholder="Not set" disabled /></label>
       </section>
     </>

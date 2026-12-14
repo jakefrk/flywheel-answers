@@ -1,6 +1,6 @@
 # Flywheel Answers
 
-An assistant inside Flywheel DSP, the buying tool of a made-up ad server company. It tells advertisers why their campaigns aren't spending on publishers like Goose+ and Hula, and how to fix it, without revealing anything about competitors.
+An assistant inside Flywheel, a made-up ad platform that is SSP, ad server and DSP in one. It tells advertisers why their campaigns aren't spending on publishers like Goose+ and Hula, and how to fix it, without revealing anything about competitors.
 
 > "We were eligible 800,000 times, but I only see 568,000 impressions. Why?"
 
@@ -42,7 +42,7 @@ npm test
 
 ## The buyer console and chat (Next.js)
 
-`app/` is a mock Flywheel DSP console, where an advertiser sees campaigns running on 11 made-up publishers (Campaigns, Reports and Inventory use the pretend data; Settings is a placeholder) with the chat as a panel on the right. Next.js runs the agent beside it with `withEve`, and the browser reaches the agent at `/eve/v1/*` on the same address.
+`app/` is a mock Flywheel advertiser console, where an advertiser sees campaigns running on 11 made-up publishers (Campaigns, Reports and Inventory use the pretend data; Settings is a placeholder) with the chat as a panel on the right. Next.js runs the agent beside it with `withEve`, and the browser reaches the agent at `/eve/v1/*` on the same address.
 
 - `lib/session.ts`: the test login. A signed cookie says which buyer you are; editing it to another buyer fails the signature check.
 - `agent/channels/eve.ts`: the agent accepts a browser request only with a valid login cookie.

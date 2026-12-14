@@ -80,10 +80,10 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
           <span className="sticker">👋 Your intro to Jake's app</span>
           <h2>Welcome to Flywheel Answers!</h2>
           <p className="lead">
-            <strong>You are an advertiser.</strong> You buy ads through <strong>Flywheel DSP</strong>, and your campaigns run on streaming
-            services, apps and TV networks such as <strong>Goose+</strong>, <strong>Hula</strong> and <strong>ViewTube</strong>, which
-            all deliver their ads through the <strong>Flywheel</strong> ad server. Some of your campaigns aren't delivering everything
-            you paid to reach, and you want to know why.
+            <strong>You are an advertiser.</strong> You buy ads through <strong>Flywheel</strong>, an ad platform that streaming
+            services, apps and TV networks such as <strong>Goose+</strong>, <strong>Hula</strong> and <strong>ViewTube</strong> also use
+            to sell and deliver their ads. Some of your campaigns aren't delivering everything you paid to reach, and you want to know
+            why.
           </p>
           <p>
             👉 Ask the assistant on the right, in your own words. Its suggestions are the kinds of questions advertisers usually ask,

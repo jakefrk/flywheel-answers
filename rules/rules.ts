@@ -15,8 +15,8 @@ const BUYER_CAN_FIX: LossReason[] = ['mediaFile', 'awaitingReview', 'belowFloor'
 // Where in the ad's path each loss happened. "Didn't win" and "won but never
 // played" are different problems with different owners, so we never mix them.
 const STAGE: Record<LossReason, string> = {
-  noBid: "Flywheel DSP didn't bid",
-  bidTooLate: "Flywheel DSP didn't bid",
+  noBid: "Your campaign didn't bid",
+  bidTooLate: "Your campaign didn't bid",
   belowFloor: "Didn't qualify",
   awaitingReview: "Didn't qualify",
   mediaFile: "Didn't qualify",
@@ -33,8 +33,8 @@ const WHAT_TO_DO: Record<LossReason, string> = {
   awaitingReview: 'Upload media files earlier, so approval is done before the campaign starts.',
   belowFloor: 'Bid at least the floor for the times of day you want to reach.',
   higherBid: 'Other buyers bid more for these. Raising your bid is the lever you control.',
-  bidTooLate: 'Bids arrived after the auction closed. Open a support case so the Flywheel DSP team can look at response times.',
-  noBid: "Check the campaign's budget, pacing and targeting in Flywheel DSP: one of them held these bids back.",
+  bidTooLate: 'Bids arrived after the auction closed. Open a support case so the Flywheel team can look at response times.',
+  noBid: "Check the campaign's budget, pacing and targeting in Flywheel: one of them held these bids back.",
   frequencyCap: "Your own campaign's frequency cap stopped these. Loosen it in the campaign's settings, or add more media files.",
   notAvailable: "These weren't available to your campaign. Nothing to change on your side. Support can talk it through.",
   neverPlayed: 'The viewer left before the ad played. Nothing to change on your side.',

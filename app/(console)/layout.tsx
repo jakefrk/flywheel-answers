@@ -16,7 +16,7 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
         <div className="brand">
           <span className="logo">F</span>
           <span>
-            <strong>Flywheel DSP</strong>
+            <strong>Flywheel</strong>
             <small>Advertiser console</small>
           </span>
         </div>

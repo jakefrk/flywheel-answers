@@ -156,7 +156,7 @@ function generateCampaign(
   )
 
   const causes: Record<LossReason, string> = {
-    noBid: "No bid arrived from Flywheel DSP. Budget, pacing or targeting settings held it back.",
+    noBid: "No bid was sent for these. The campaign's budget, pacing or targeting settings in Flywheel held it back.",
     bidTooLate: `Bids arrived after ${whole(320, 900)} ms on average. The auction closes at 300 ms.`,
     belowFloor:
       bidCpm < floors.daytime
