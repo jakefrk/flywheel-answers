@@ -1,0 +1,147 @@
+# Flywheel on AWS: everything the pretend ad server needs, in one AWS CloudFormation
+# template. An AWS admin runs it once (see infra/README.md). Deleting the stack
+# removes every piece, so the demo leaves nothing behind.
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Flywheel, the pretend ad server behind Flywheel Answers
+
+# The Vercel team name (jakes-projects-48fc30ee) and project name (flywheel-answers)
+# are written out below, because AWS doesn't allow computed names as condition keys.
+
+Resources:
+  # Support cases. Billed per request, so an idle demo costs nothing.
+  CasesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: flywheel-support-cases
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: caseId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: caseId, KeyType: HASH }
+
+  # What the AWS Lambda function itself may do: write its logs, and read and
+  # write this one table. Nothing else in the account.
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: flywheel-ad-server
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: support-cases
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:Scan]
+                Resource: !GetAtt CasesTable.Arn
+
+  # The ad server. Starts with placeholder code; `npm run flywheel:deploy`
+  # uploads the real code afterwards.
+  Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: flywheel-ad-server
+      Runtime: nodejs24.x
+      Architectures: [arm64]
+      Handler: index.handler
+      MemorySize: 512
+      Timeout: 10
+      Role: !GetAtt FunctionRole.Arn
+      Environment:
+        Variables:
+          CASES_TABLE: !Ref CasesTable
+      Code:
+        ZipFile: |
+          exports.handler = async () => ({ statusCode: 503, body: 'Not deployed yet' })
+
+  # The front door. AWS_IAM means AWS API Gateway refuses any request that isn't
+  # signed with AWS credentials allowed to call it, before AWS Lambda ever runs.
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: flywheel
+      ProtocolType: HTTP
+
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Function.Arn
+      PayloadFormatVersion: '2.0'
+
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: ANY /{proxy+}
+      AuthorizationType: AWS_IAM
+      Target: !Sub integrations/${Integration}
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      # A ceiling on traffic, so a runaway caller can't run up the bill.
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+
+  ApiMayCallFunction:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref Function
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*
+
+  # Tells AWS to trust identity tokens that Vercel issues for this team.
+  VercelOidc:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://oidc.vercel.com/jakes-projects-48fc30ee
+      ClientIdList:
+        - https://vercel.com/jakes-projects-48fc30ee
+
+  # The role our Vercel project takes on. Only a token for this one project can
+  # assume it, and all it can do is call the Flywheel API.
+  VercelCallerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: flywheel-answers-vercel
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref VercelOidc }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                'oidc.vercel.com/jakes-projects-48fc30ee:aud': https://vercel.com/jakes-projects-48fc30ee
+              StringLike:
+                # Production, previews, and local development of this project only.
+                'oidc.vercel.com/jakes-projects-48fc30ee:sub': 'owner:jakes-projects-48fc30ee:project:flywheel-answers:environment:*'
+      Policies:
+        - PolicyName: call-flywheel
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: execute-api:Invoke
+                Resource: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*
+
+Outputs:
+  FlywheelUrl:
+    Value: !GetAtt Api.ApiEndpoint
+  VercelRoleArn:
+    Value: !GetAtt VercelCallerRole.Arn

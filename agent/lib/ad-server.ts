@@ -1,14 +1,52 @@
-// How the agent talks to the publisher's ad server.
+// How the agent talks to Flywheel, the publisher's ad server.
+import { getVercelOidcToken } from '@vercel/oidc'
+import { AwsClient } from 'aws4fetch'
 import { BUYER_REASONS, type BuyerCampaign, type LossReason } from '../../rules/types.ts'
 
-const BASE_URL = process.env.AD_SERVER_URL ?? 'http://localhost:4100'
-const API_KEY = process.env.AD_SERVER_KEY ?? 'local-only-key'
+// On AWS: Flywheel's address and the AWS role our Vercel project may take on.
+// Neither is a secret. Without them, we use the local pretend ad server and its key.
+const FLYWHEEL_URL = process.env.FLYWHEEL_URL
+const FLYWHEEL_ROLE_ARN = process.env.FLYWHEEL_ROLE_ARN
+const REGION = process.env.FLYWHEEL_REGION ?? 'us-east-2'
+const LOCAL_URL = process.env.AD_SERVER_URL ?? 'http://localhost:4100'
+const LOCAL_KEY = process.env.AD_SERVER_KEY ?? 'local-only-key'
+
+// Vercel OIDC: Vercel gives this project a signed token saying "I am project
+// flywheel-answers". AWS STS checks it and returns AWS keys that expire within the
+// hour. No AWS password is stored anywhere in Vercel.
+let cached: { client: AwsClient; expires: number } | undefined
+async function awsClient() {
+  if (cached && cached.expires > Date.now() + 5 * 60_000) return cached.client
+  const params = new URLSearchParams({
+    Action: 'AssumeRoleWithWebIdentity',
+    Version: '2011-06-15',
+    RoleArn: FLYWHEEL_ROLE_ARN!,
+    RoleSessionName: 'flywheel-answers',
+    WebIdentityToken: await getVercelOidcToken(),
+    DurationSeconds: '3600',
+  })
+  const response = await fetch(`https://sts.${REGION}.amazonaws.com/`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+    body: params,
+  })
+  if (!response.ok) throw new Error(`AWS refused our Vercel identity (${response.status}).`)
+  const { AccessKeyId, SecretAccessKey, SessionToken, Expiration } = (await response.json())
+    .AssumeRoleWithWebIdentityResponse.AssumeRoleWithWebIdentityResult.Credentials
+  const client = new AwsClient({ accessKeyId: AccessKeyId, secretAccessKey: SecretAccessKey, sessionToken: SessionToken, region: REGION, service: 'execute-api' })
+  // The expiry comes as seconds since 1970 or as a date, depending on the format.
+  const expires = typeof Expiration === 'number' ? Expiration * 1000 : Date.parse(Expiration)
+  cached = { client, expires: Number.isFinite(expires) ? expires : Date.now() + 30 * 60_000 }
+  return client
+}
 
 async function call(path: string, buyerId: string, init: RequestInit = {}) {
-  const response = await fetch(`${BASE_URL}${path}`, {
-    ...init,
-    headers: { 'x-api-key': API_KEY, 'x-buyer-id': buyerId, 'content-type': 'application/json' },
-  })
+  const headers = { 'x-buyer-id': buyerId, 'content-type': 'application/json' }
+  const response =
+    FLYWHEEL_URL && FLYWHEEL_ROLE_ARN
+      ? // Signed with the short-lived AWS keys. AWS API Gateway checks the signature.
+        await (await awsClient()).fetch(`${FLYWHEEL_URL}${path}`, { ...init, headers })
+      : await fetch(`${LOCAL_URL}${path}`, { ...init, headers: { ...headers, 'x-api-key': LOCAL_KEY } })
   if (response.status === 404) return null
   if (!response.ok) throw new Error(`The ad server answered ${response.status}. Try again shortly.`)
   return response.json()
