@@ -36,6 +36,15 @@ export function verifyBuyer(cookieValue: string | undefined): string | null {
   return dot > 0 && given.length === expected.length && timingSafeEqual(given, expected) ? buyerId : null
 }
 
+export function cookieOptions() {
+  return {
+    httpOnly: true, // page scripts can't read it
+    sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+  }
+}
+
 export function readCookie(header: string | null, name: string) {
   for (const part of (header ?? '').split(';')) {
     const [key, ...rest] = part.trim().split('=')

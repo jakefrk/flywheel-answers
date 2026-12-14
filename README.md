@@ -40,14 +40,15 @@ npm test
 - `agent/lib/buyer.ts`: who is asking comes from the login, never from the chat.
 - `agent/agent.ts`: code picks the model. A small one for buyers whose campaigns all go to support, a strong one otherwise, and a backup from another company if the main one fails.
 
-## The buyer chat (Next.js)
+## The buyer console and chat (Next.js)
 
-`app/` is the chat. Next.js runs the agent beside it with `withEve`, and the browser reaches the agent at `/eve/v1/*` on the same address.
+`app/` is a bare-bones Goose+ ad console (Campaigns and Reports use real data; Inventory and Settings are placeholders) with the chat as a panel on the right. Next.js runs the agent beside it with `withEve`, and the browser reaches the agent at `/eve/v1/*` on the same address.
 
 - `lib/session.ts`: the test login. A signed cookie says which buyer you are; editing it to another buyer fails the signature check.
 - `agent/channels/eve.ts`: the agent accepts a browser request only with a valid login cookie.
-- `app/chat/chat.tsx`: messages, progress lines while the agent looks things up, and the approval card before a support case.
-- `app/chat/[sessionId]/`: each conversation has its own link, so a reload brings it back. Only the buyer who started it can open it; anyone else sees the same "doesn't exist" page as for a made-up link.
+- `app/start/route.ts`: opening the demo with no login signs you in as Alder & Finch; the "Test account" menu switches buyers.
+- `app/(console)/shell.tsx`: the chat panel. Suggested questions follow the page you're on, and clicking one only fills the box. The last conversation comes back after a reload, once the server confirms this buyer may open it.
+- `app/chat.tsx`: messages, progress lines while the agent looks things up, and the approval card before a support case.
 
 Live at https://flywheel-answers.vercel.app. Code: https://github.com/jakefrk/flywheel-answers. Flywheel runs on AWS (see `infra/README.md`); the deployed app reaches it with `FLYWHEEL_URL` and `FLYWHEEL_ROLE_ARN`, through Vercel OIDC, with no stored AWS key.
 
@@ -59,4 +60,4 @@ Run everything (ad server, app and agent):
 npm run dev
 ```
 
-Then open http://localhost:3000 and sign in as a test buyer.
+Then open http://localhost:3000. You land as Alder & Finch; switch test accounts from the top bar.

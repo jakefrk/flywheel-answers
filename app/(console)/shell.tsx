@@ -1,0 +1,77 @@
+'use client'
+import { usePathname } from 'next/navigation'
+import { type ReactNode, useEffect, useState } from 'react'
+import { canOpenConversation } from '../actions.ts'
+import { Chat } from '../chat.tsx'
+
+// Suggested questions follow the page you're on. Clicking one only fills the
+// box, so you can rewrite it in your own words before sending.
+function suggestionsFor(path: string, campaignIds: string[]) {
+  const id = path.match(/^\/campaigns\/([^/]+)/)?.[1] ?? campaignIds[0] ?? 'my campaign'
+  if (path.startsWith('/campaigns/'))
+    return [`Why is ${id} under-delivering?`, `What should I fix first on ${id}?`, 'Did my media files cost me impressions?']
+  if (path.startsWith('/reports')) return ["Why isn't my delivery closer to 100%?", 'Which problems are still happening?']
+  if (path.startsWith('/inventory')) return ['Do my media files meet the specs?', 'Is my bid above the floor?']
+  return [`Why isn't ${id} spending?`, 'Which advertisers am I competing with?', 'Can a person look at this?']
+}
+
+export function Shell({ buyerId, campaignIds, children }: { buyerId: string; campaignIds: string[]; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const [sessionId, setSessionId] = useState<string>()
+  const [ready, setReady] = useState(false)
+  const [round, setRound] = useState(0)
+  const saved = `flywheel-chat:${buyerId}`
+  const path = usePathname()
+
+  // Reopen this buyer's last conversation after a reload, but only once the
+  // server confirms this buyer may open it.
+  useEffect(() => {
+    setOpen(localStorage.getItem('flywheel-chat-open') === '1')
+    const id = localStorage.getItem(saved)
+    if (!id) return setReady(true)
+    void canOpenConversation(id).then((ok) => {
+      if (ok) setSessionId(id)
+      else localStorage.removeItem(saved)
+      setReady(true)
+    })
+  }, [saved])
+
+  const toggle = (next: boolean) => {
+    setOpen(next)
+    localStorage.setItem('flywheel-chat-open', next ? '1' : '0')
+  }
+  const startOver = () => {
+    localStorage.removeItem(saved)
+    setSessionId(undefined)
+    setRound((r) => r + 1)
+  }
+
+  return (
+    <div className={open ? 'shell with-panel' : 'shell'}>
+      {children}
+      {!open && (
+        <button className="launcher" onClick={() => toggle(true)}>
+          Ask Flywheel
+        </button>
+      )}
+      {/* Kept mounted while closed, so a reply in progress isn't cut off. */}
+      <aside className="panel" hidden={!open} aria-label="Flywheel Answers">
+        <header>
+          <strong>Flywheel Answers</strong>
+          <span>
+            <button className="link" onClick={startOver}>New conversation</button>
+            <button className="link close" onClick={() => toggle(false)} aria-label="Close">×</button>
+          </span>
+        </header>
+        {ready && (
+          <Chat
+            key={`${round}:${sessionId ?? 'new'}`}
+            sessionId={sessionId}
+            suggestions={suggestionsFor(path, campaignIds)}
+            onNewSession={(id) => localStorage.setItem(saved, id)}
+          />
+        )}
+      </aside>
+    </div>
+  )
+}

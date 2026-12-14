@@ -16,18 +16,24 @@ function buttonText(option: { id: string; label: string }) {
   return option.label
 }
 
-export function Chat({ examples, sessionId }: { examples: string[]; sessionId?: string }) {
+export function Chat({
+  suggestions,
+  sessionId,
+  onNewSession,
+}: {
+  suggestions: string[]
+  sessionId?: string
+  onNewSession: (sessionId: string) => void
+}) {
   const agent = useEveAgent({
     // A saved conversation replays from the start, including a reply still in progress.
     ...(sessionId && { initialSession: { sessionId, streamIndex: 0 }, resume: true }),
-    // Once a new conversation exists, give it its own address so a reload brings it back.
-    // The browser's own replaceState, not Next's router, which would remount and cut off the reply.
+    // Remember a new conversation, so a reload brings it back.
     onSessionChange: (session) => {
-      if (!session || session.sessionId === sessionId) return
-      const path = `/chat/${encodeURIComponent(session.sessionId)}`
-      if (window.location.pathname !== path) History.prototype.replaceState.call(window.history, window.history.state, '', path)
+      if (session && session.sessionId !== sessionId) onNewSession(session.sessionId)
     },
   })
+  const input = useRef<HTMLInputElement>(null)
   const resuming = agent.status === 'resuming'
   const busy = agent.status === 'busy'
   const end = useRef<HTMLDivElement>(null)
@@ -45,9 +51,20 @@ export function Chat({ examples, sessionId }: { examples: string[]; sessionId?: 
     <section className="chat">
       {agent.messages.length === 0 && !resuming && (
         <div className="examples">
-          <p className="muted">Try one of these:</p>
-          {examples.map((text) => (
-            <button key={text} onClick={() => ask(text)}>{text}</button>
+          <p className="muted">Ask anything about your campaigns, in your own words. For example:</p>
+          {/* Clicking only fills the box. You can edit it before sending. */}
+          {suggestions.map((text) => (
+            <button
+              key={text}
+              className="suggestion"
+              onClick={() => {
+                if (!input.current) return
+                input.current.value = text
+                input.current.focus()
+              }}
+            >
+              {text}
+            </button>
           ))}
         </div>
       )}
@@ -95,7 +112,7 @@ export function Chat({ examples, sessionId }: { examples: string[]; sessionId?: 
           input.value = ''
         }}
       >
-        <input name="message" placeholder="Ask about your campaign" disabled={resuming} autoComplete="off" />
+        <input ref={input} name="message" placeholder="Ask about your campaigns" disabled={resuming} autoComplete="off" />
         <button type="submit" disabled={resuming}>Send</button>
       </form>
     </section>
