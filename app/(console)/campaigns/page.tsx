@@ -1,33 +1,52 @@
 import Link from 'next/link'
-import { currentBuyer, myCampaigns, number, totals } from '../../../lib/console.ts'
+import { currentBuyer, dollars, myCampaigns, number, totals } from '../../../lib/console.ts'
+import { Status, Tiles } from '../parts.tsx'
 
 export default async function CampaignsPage() {
   const buyer = await currentBuyer()
   const campaigns = await myCampaigns(buyer.id)
+  const all = campaigns.map((c) => ({ c, t: totals(c) }))
+  const eligible = all.reduce((s, { t }) => s + t.eligible, 0)
+  const impressions = all.reduce((s, { t }) => s + t.impressions, 0)
+  const spend = all.reduce((s, { t }) => s + t.spend, 0)
   return (
     <>
-      <h1>Campaigns</h1>
-      <p className="muted">{buyer.name} · Dec 1 to 10, 2026</p>
-      <table>
-        <thead>
-          <tr><th>Campaign</th><th>ID</th><th>Bid</th><th>Eligible</th><th>Impressions</th><th>Delivered</th></tr>
-        </thead>
-        <tbody>
-          {campaigns.map((c) => {
-            const t = totals(c)
-            return (
+      <div className="page-head">
+        <h1>Campaigns</h1>
+        <span className="muted">{buyer.name} · Dec 1 to 10, 2026</span>
+      </div>
+      <Tiles
+        items={[
+          { label: 'Eligible opportunities', value: number(eligible) },
+          { label: 'Impressions', value: number(impressions) },
+          { label: 'Delivered', value: `${eligible ? Math.round((impressions / eligible) * 100) : 0}%`, note: 'of eligible' },
+          { label: 'Spend', value: dollars(spend), note: 'at your bid' },
+        ]}
+      />
+      <section className="card">
+        <table>
+          <thead>
+            <tr><th>Campaign</th><th>Status</th><th>Bid</th><th>Eligible</th><th>Impressions</th><th>Delivered</th></tr>
+          </thead>
+          <tbody>
+            {all.map(({ c, t }) => (
               <tr key={c.id}>
-                <td><Link href={`/campaigns/${c.id}`}>{c.name}</Link></td>
-                <td>{c.id}</td>
+                <td>
+                  <Link href={`/campaigns/${c.id}`}>{c.name}</Link>
+                  <small className="muted block">{c.id} · {c.category}</small>
+                </td>
+                <td><Status delivered={t.delivered} /></td>
                 <td>${c.bidCpm} CPM</td>
                 <td>{number(t.eligible)}</td>
                 <td>{number(t.impressions)}</td>
-                <td>{t.delivered}%</td>
+                <td>
+                  <span className="meter"><span style={{ width: `${t.delivered}%` }} /></span> {t.delivered}%
+                </td>
               </tr>
-            )
-          })}
-        </tbody>
-      </table>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </>
   )
 }

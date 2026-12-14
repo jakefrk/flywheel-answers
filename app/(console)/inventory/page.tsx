@@ -3,17 +3,27 @@
 export default function InventoryPage() {
   return (
     <>
-      <h1>Inventory</h1>
-      <p className="muted">Placeholder page in this demo.</p>
-      <table>
-        <thead>
-          <tr><th>Format</th><th>Lengths</th><th>Media file</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Streaming video, in-break</td><td>15s, 30s</td><td>MP4, at least 10,000 kbps, responds within 500 ms</td></tr>
-          <tr><td>Floor prices</td><td colSpan={2}>$14 CPM daytime, $22 CPM evening</td></tr>
-        </tbody>
-      </table>
+      <div className="page-head">
+        <h1>Inventory</h1>
+        <span className="muted">What you can buy on Goose+</span>
+      </div>
+      <div className="cards-grid">
+        <section className="card">
+          <h3>Streaming video, in-break</h3>
+          <p className="muted">Ads shown in breaks during shows and live events.</p>
+          <dl className="specs"><dt>Lengths</dt><dd>15s, 30s</dd><dt>Devices</dt><dd>TV, mobile, web</dd></dl>
+        </section>
+        <section className="card">
+          <h3>Media file requirements</h3>
+          <p className="muted">Files that miss these are skipped, not shown.</p>
+          <dl className="specs"><dt>Format</dt><dd>MP4</dd><dt>Bitrate</dt><dd>at least 10,000 kbps</dd><dt>Response time</dt><dd>under 500 ms</dd></dl>
+        </section>
+        <section className="card">
+          <h3>Floor prices</h3>
+          <p className="muted">The lowest bid Goose+ accepts.</p>
+          <dl className="specs"><dt>Daytime</dt><dd>$14 CPM</dd><dt>Evening</dt><dd>$22 CPM</dd></dl>
+        </section>
+      </div>
     </>
   )
 }

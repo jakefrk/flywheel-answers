@@ -16,7 +16,9 @@ function suggestionsFor(path: string, campaignIds: string[]) {
 }
 
 export function Shell({ buyerId, campaignIds, children }: { buyerId: string; campaignIds: string[]; children: ReactNode }) {
-  const [open, setOpen] = useState(false)
+  // Open unless this visitor closed it.
+  const [open, setOpen] = useState(true)
+  const [welcome, setWelcome] = useState(false)
   const [sessionId, setSessionId] = useState<string>()
   const [ready, setReady] = useState(false)
   const [round, setRound] = useState(0)
@@ -26,7 +28,8 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
   // Reopen this buyer's last conversation after a reload, but only once the
   // server confirms this buyer may open it.
   useEffect(() => {
-    setOpen(localStorage.getItem('flywheel-chat-open') === '1')
+    setOpen(localStorage.getItem('flywheel-chat-open') !== '0')
+    setWelcome(localStorage.getItem('flywheel-welcome-seen') !== '1')
     const id = localStorage.getItem(saved)
     if (!id) return setReady(true)
     void canOpenConversation(id).then((ok) => {
@@ -35,6 +38,20 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
       setReady(true)
     })
   }, [saved])
+
+  // "About this demo" in the top bar brings the welcome note back.
+  useEffect(() => {
+    const show = () => {
+      setWelcome(true)
+      toggle(true)
+    }
+    window.addEventListener('flywheel:welcome', show)
+    return () => window.removeEventListener('flywheel:welcome', show)
+  }, [])
+  const closeWelcome = () => {
+    setWelcome(false)
+    localStorage.setItem('flywheel-welcome-seen', '1')
+  }
 
   const toggle = (next: boolean) => {
     setOpen(next)
@@ -49,6 +66,23 @@ export function Shell({ buyerId, campaignIds, children }: { buyerId: string; cam
   return (
     <div className={open ? 'shell with-panel' : 'shell'}>
       {children}
+      {welcome && (
+        <div className="welcome" role="dialog" aria-label="About this demo">
+          <h2>Welcome to Flywheel Answers</h2>
+          <p>
+            You're an advertiser running campaigns on <strong>Goose+</strong>, a streaming service whose ads are delivered by the{' '}
+            <strong>Flywheel</strong> ad server. Some of your campaigns aren't delivering everything you paid to reach, and you want to know why.
+          </p>
+          <p>
+            Ask the assistant on the right, in your own words. Its suggestions are the kind of questions advertisers usually ask, but
+            any question about your campaigns works.
+          </p>
+          <p className="muted">
+            Each test account in the top bar tells a different story. All companies and numbers are made up. A demo by Jake.
+          </p>
+          <button onClick={closeWelcome}>Got it</button>
+        </div>
+      )}
       {!open && (
         <button className="launcher" onClick={() => toggle(true)}>
           Ask Flywheel

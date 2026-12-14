@@ -5,14 +5,16 @@ export default async function SettingsPage() {
   const buyer = await currentBuyer()
   return (
     <>
-      <h1>Settings</h1>
-      <p className="muted">Placeholder page in this demo.</p>
-      <dl className="settings">
-        <dt>Company</dt><dd>{buyer.name}</dd>
-        <dt>Account ID</dt><dd>{buyer.id}</dd>
-        <dt>Connected DSP</dt><dd>Test DSP seat</dd>
-        <dt>Billing contact</dt><dd>—</dd>
-      </dl>
+      <div className="page-head">
+        <h1>Settings</h1>
+        <span className="muted">Read-only in this demo</span>
+      </div>
+      <section className="card form">
+        <label>Company<input value={buyer.name} disabled /></label>
+        <label>Account ID<input value={buyer.id} disabled /></label>
+        <label>Connected DSP<input value="Test DSP seat" disabled /></label>
+        <label>Billing contact<input value="" placeholder="Not set" disabled /></label>
+      </section>
     </>
   )
 }

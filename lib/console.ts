@@ -23,7 +23,14 @@ export async function myCampaigns(buyerId: string) {
 export function totals(campaign: BuyerCampaign) {
   const eligible = campaign.daily.reduce((sum, d) => sum + d.eligible, 0)
   const impressions = campaign.daily.reduce((sum, d) => sum + d.impressions, 0)
-  return { eligible, impressions, delivered: eligible ? Math.round((impressions / eligible) * 100) : 0 }
+  return {
+    eligible,
+    impressions,
+    delivered: eligible ? Math.round((impressions / eligible) * 100) : 0,
+    // What the buyer spent, at their own bid. Approximate: auctions can clear lower.
+    spend: Math.round((impressions * campaign.bidCpm) / 1000),
+  }
 }
 
 export const number = (n: number) => n.toLocaleString('en-US')
+export const dollars = (n: number) => `$${n.toLocaleString('en-US')}`
