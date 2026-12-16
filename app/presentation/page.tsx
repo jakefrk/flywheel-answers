@@ -15,23 +15,53 @@ export default function Presentation() {
       </section>
 
       <section className="slide">
-        <p className="eyebrow">1 · The problem</p>
-        <h2>Advertisers can't see why their money isn't being spent</h2>
+        <p className="eyebrow">1 · Why it matters</p>
+        <h2>Unexplained under-delivery costs Flywheel money and trust</h2>
         <blockquote>“We were eligible 800,000 times, but I only see 568,000 impressions. Why?”</blockquote>
         <ul>
           <li>The answer is in Flywheel's records: every auction, every lost bid and the reason it was lost.</li>
-          <li>But advertisers can't see those records directly. They hold other advertisers' bids and deals, and publishers' private rules.</li>
-          <li>So every “why” becomes a support ticket. Someone at Flywheel digs through the records, removes what can't be shared, and writes back.</li>
-          <li>While they wait, the budget sits unspent, and some of it was lost to problems the advertiser could have fixed in minutes.</li>
+          <li>Advertisers can't see those records directly. They hold other advertisers' bids and deals, and publishers' private rules.</li>
+          <li>So every “why” becomes a support ticket, answered by hand. That's people cost for Flywheel, and days of waiting for the advertiser.</li>
+          <li>While they wait, budget sits unspent. Unspent budget is revenue Flywheel and its publishers never book, and a reason to move spend elsewhere.</li>
         </ul>
       </section>
 
       <section className="slide">
-        <p className="eyebrow">2 · The solution</p>
+        <p className="eyebrow">2 · Where Vercel fits</p>
+        <h2>Flywheel's platform stays on AWS. Vercel adds the assistant beside it.</h2>
+        <div className="arch">
+          <div className="arch-box"><strong>Advertiser</strong><span>Flywheel's console in the browser</span></div>
+          <span className="arch-arrow">→</span>
+          <div className="arch-box vercel"><strong>Vercel · new</strong><span>Console and chat (Next.js)</span><span>The agent (Vercel AI SDK and eve)</span><span>Models through Vercel AI Gateway</span></div>
+          <span className="arch-arrow">⇄</span>
+          <div className="arch-box aws"><strong>Flywheel on AWS · existing</strong><span>Ad server and its auction records</span><span>Flywheel's API (AWS API Gateway, AWS Lambda)</span><span>Support cases (AWS DynamoDB)</span></div>
+        </div>
+        <ul className="fit">
+          <li><strong>No migration.</strong> The ad server, its records and the support queue don't move or change.</li>
+          <li><strong>Vercel owns what's new:</strong> the experience, the agent and the model calls, shipped on every Git push with a preview for each change.</li>
+          <li><strong>The line between them is Flywheel's own API,</strong> so Flywheel's engineers decide exactly what the assistant can reach.</li>
+        </ul>
+      </section>
+
+      <section className="slide">
+        <p className="eyebrow">3 · Crossing the boundary</p>
+        <h2>One question, from the browser to AWS and back, with no stored keys</h2>
+        <ol className="hops">
+          <li><span className="side vercel">Vercel</span><div><strong>Who is asking comes from the login,</strong> never from the chat. The agent is bound to that one advertiser.</div></li>
+          <li><span className="side vercel">Vercel</span><div><strong>The agent picks a tool,</strong> such as “explain this campaign's delivery”. The model runs through Vercel AI Gateway, with spending limits and fallback between providers.</div></li>
+          <li><span className="side vercel">Vercel</span><div><strong>Vercel OIDC gives the function a short-lived identity token</strong> for this project and environment.</div></li>
+          <li><span className="side aws">AWS</span><div><strong>AWS STS trades it for temporary credentials</strong> in one role, which can call Flywheel's API and nothing else.</div></li>
+          <li><span className="side aws">AWS</span><div><strong>Flywheel's API checks the signature</strong> (IAM auth), and the ad server returns only that advertiser's records, with other advertisers' details removed.</div></li>
+          <li><span className="side vercel">Vercel</span><div><strong>The app checks again</strong> before the model sees anything, then the answer streams back to the console.</div></li>
+          <li><span className="side aws">AWS</span><div><strong>If the advertiser approves a support case,</strong> it's written to DynamoDB once, even if they ask twice.</div></li>
+        </ol>
+      </section>
+
+      <section className="slide">
+        <p className="eyebrow">4 · What the advertiser sees</p>
         <h2>An assistant in the console that reads the records for them</h2>
         <ol className="steps">
           <li><strong>Ask in your own words.</strong> “Why is my Christmas campaign under-delivering?” or “Compare my Goose+ and ViewTube campaigns.”</li>
-          <li><strong>It reads only your campaigns</strong> from Flywheel, with everything about other advertisers already removed.</li>
           <li><strong>It explains what you can fix first,</strong> with the exact cause: a bid under the evening floor, a media file that loads too slowly, a frequency cap set too tight.</li>
           <li><strong>Then what you can't,</strong> stated plainly, without guessing at reasons it isn't allowed to share.</li>
           <li><strong>When a person is needed, it offers a support case,</strong> and opens it only if you say yes, with Flywheel's numbers attached as evidence.</li>
@@ -39,20 +69,7 @@ export default function Presentation() {
       </section>
 
       <section className="slide">
-        <p className="eyebrow">How it's built</p>
-        <h2>Vercel adds the assistant. Flywheel stays where it is.</h2>
-        <div className="arch">
-          <div className="arch-box"><strong>Advertiser</strong><span>Flywheel console in the browser</span></div>
-          <span className="arch-arrow">→</span>
-          <div className="arch-box vercel"><strong>Vercel</strong><span>Next.js console and chat</span><span>The agent: Vercel AI SDK and eve</span><span>Models through Vercel AI Gateway</span></div>
-          <span className="arch-arrow">→</span>
-          <div className="arch-box aws"><strong>Flywheel on AWS</strong><span>Ad server records, unchanged</span><span>Support cases</span></div>
-        </div>
-        <p className="note">Vercel signs in to AWS with short-lived credentials (Vercel OIDC). No AWS keys are stored anywhere.</p>
-      </section>
-
-      <section className="slide">
-        <p className="eyebrow">3 · The value</p>
+        <p className="eyebrow">5 · The value</p>
         <h2>Faster answers, fewer tickets, more spend delivered</h2>
         <div className="value-grid">
           <div><strong>For advertisers</strong><p>An answer while they're still looking at the campaign, not after a ticket and a wait. And the fix they can make themselves, first.</p></div>
@@ -63,7 +80,7 @@ export default function Presentation() {
       </section>
 
       <section className="slide">
-        <p className="eyebrow">4 · Decisions and trade-offs</p>
+        <p className="eyebrow">6 · Decisions and trade-offs</p>
         <h2>Three decisions, and what each one gives up</h2>
         <div className="decisions">
           <div>

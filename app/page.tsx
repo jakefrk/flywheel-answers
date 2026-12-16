@@ -22,7 +22,7 @@ export default function Home() {
           <Link className="landing-card" href={LINKS.presentation} target="_blank" rel="noopener">
             <span className="landing-icon">★</span>
             <strong>Presentation</strong>
-            <span>The problem, the solution, its value, and the trade-offs.</span>
+            <span>Why it matters, where Vercel fits beside AWS, and the trade-offs.</span>
           </Link>
           <Link className="landing-card" href={LINKS.feedback} target="_blank" rel="noopener">
             <span className="landing-icon">✎</span>

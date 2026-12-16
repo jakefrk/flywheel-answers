@@ -214,6 +214,12 @@ blockquote { font-size: 22px; font-style: italic; margin: 0 0 22px; padding: 12p
 .arch-box.vercel { border-color: var(--ink); }
 .arch-box.aws { border-color: #e3a43b; }
 .arch-arrow { align-self: center; font-size: 28px; color: var(--ink-2); }
+.slide ul.fit { font-size: 17px; margin-top: 22px; }
+.hops { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 8px; font-size: 16px !important; }
+.hops li { display: flex; gap: 14px; align-items: baseline; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; line-height: 1.45; }
+.hops .side { flex: none; width: 64px; text-align: center; font-size: 12px; font-weight: 700; padding: 3px 0; border-radius: 999px; }
+.hops .side.vercel { background: var(--ink); color: #fff; }
+.hops .side.aws { background: #fbe9c8; color: #7a4d00; }
 .value-grid, .decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .value-grid > div, .decisions > div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
 .value-grid strong, .decisions strong { font-size: 17px; }
